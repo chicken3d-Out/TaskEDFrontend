@@ -1,10 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
 
 declare const google: any;
+
+// Where the page that asks Google for permission lives (it must be a real browser page).
+const WEB_URL = 'https://tasked.depedleytedivision.com';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const FOLDER = 'application/vnd.google-apps.folder';
@@ -47,6 +52,62 @@ export class DriveUploadService {
     } catch { /* storage unavailable */ }
   }
   private scriptLoad?: Promise<void>;
+
+  // Android app: Google refuses its permission window inside the app's built-in browser, so the
+  // permission is asked in the phone's real browser (/drive-auth) and handed back by deep link.
+  private pendingNative: { kind: 'drive' | 'gmail'; resolve: (t: string) => void; reject: (e: Error) => void } | null = null;
+  private nativeListening = false;
+  private viaBrowser(kind: 'drive' | 'gmail', hint?: string | null): Promise<string> {
+    if (!this.nativeListening) {
+      this.nativeListening = true;
+      Browser.addListener('browserFinished', () => {
+        // The deep link normally arrives first; if nothing came, the person closed the browser.
+        setTimeout(() => {
+          const p = this.pendingNative;
+          if (p) {
+            this.pendingNative = null;
+            p.reject(new Error('The Google window was closed before permission was given.'));
+          }
+        }, 2500);
+      });
+    }
+    return new Promise<string>((resolve, reject) => {
+      this.pendingNative?.reject(new Error('A newer Google window was opened.'));
+      this.pendingNative = { kind, resolve, reject };
+      const q = new URLSearchParams({ kind, client: this.clientId ?? '', hint: hint || this.auth.currentUser()?.depedEmail || '' });
+      Browser.open({ url: `${WEB_URL}/drive-auth?${q.toString()}` }).catch(() => {
+        this.pendingNative = null;
+        reject(new Error('Could not open the browser. Please try again.'));
+      });
+    });
+  }
+
+  // Called by the app when the OS opens it with ph.gov.deped.leyte.tasked://auth?driveToken=...
+  // Returns true when the link was a Google-permission answer (so it is not treated as a login).
+  receiveFromBrowser(url: string): boolean {
+    try {
+      const u = new URL(url);
+      if (u.hostname !== 'auth') return false;
+      const token = u.searchParams.get('driveToken');
+      const err = u.searchParams.get('driveError');
+      if (!token && !err) return false;
+      const kind = u.searchParams.get('kind') === 'gmail' ? 'gmail' : 'drive';
+      Browser.close().catch(() => undefined);
+      const p = this.pendingNative;
+      this.pendingNative = null;
+      if (token) {
+        const value = { value: token, until: Date.now() + Number(u.searchParams.get('expires') ?? 3000) * 1000 };
+        if (kind === 'gmail') this.gmail = value;
+        else this.token = value;
+        p?.resolve(token);
+      } else {
+        p?.reject(new Error(err === 'access_denied' ? 'Permission was not given.' : 'Could not get permission from Google.'));
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
   private folderCache = new Map<string, string>();
 
   private loadScript(): Promise<void> {
@@ -75,6 +136,7 @@ export class DriveUploadService {
       this.clientId = cfg.clientId ?? '';
     }
     if (!this.clientId) throw new Error('Drive upload is not set up on the server yet.');
+    if (Capacitor.isNativePlatform()) return this.viaBrowser('drive', emailHint);
     await this.loadScript();
     return new Promise<string>((resolve, reject) => {
       const client = google.accounts.oauth2.initTokenClient({
@@ -107,6 +169,7 @@ export class DriveUploadService {
       this.clientId = cfg.clientId ?? '';
     }
     if (!this.clientId) throw new Error('Google sign-in is not set up on the server yet.');
+    if (Capacitor.isNativePlatform()) return this.viaBrowser('gmail', emailHint);
     await this.loadScript();
     return new Promise<string>((resolve, reject) => {
       const client = google.accounts.oauth2.initTokenClient({

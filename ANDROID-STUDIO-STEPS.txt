@@ -1,0 +1,20 @@
+TaskEd - open in Android Studio (v9.39.6)
+
+Copy these into your project's frontend folder (replace when asked):
+  android/   capacitor.config.ts   package.json   package-lock.json   angular.json
+
+The web app is already built into android/app/src/main/assets/public (production,
+pointing to https://api.depedleytedivision.com), so you can open it right away.
+
+1. Put google-services.json (from Firebase) in:  frontend/android/app/google-services.json
+   (without it the app runs, but push notifications are off)
+2. Android Studio > Open > choose the  frontend/android  folder. Wait for Gradle sync.
+3. Plug in a phone (USB debugging on) > press Run.
+4. Play Store build: Build > Generate Signed Bundle / APK.
+
+After you change the web app later, run in the frontend folder:
+  npm install
+  npx ng build
+  npx cap sync android
+then press Run again. (Make sure src/environments/environment.prod.ts has
+apiUrl: 'https://api.depedleytedivision.com' before building.)

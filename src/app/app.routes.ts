@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './features/auth/login.component';
+import { DriveAuthComponent } from './features/auth/drive-auth.component';
 import { AuthCallbackComponent } from './features/auth/auth-callback.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { PendingApprovalComponent } from './features/auth/pending-approval.component';
@@ -36,6 +37,7 @@ export const routes: Routes = [
   { path: 'privacy', component: LegalComponent, data: { kind: 'privacy' } },
   { path: 'terms', component: LegalComponent, data: { kind: 'terms' } },
   { path: 'auth/callback', component: AuthCallbackComponent },
+  { path: 'drive-auth', component: DriveAuthComponent },
   { path: 'register', component: RegisterComponent, canActivate: [needsRegistrationGuard] },
   { path: 'pending', component: PendingApprovalComponent },
   {

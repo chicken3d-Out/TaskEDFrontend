@@ -5,6 +5,7 @@ import { TaAttPreviewComponent } from './shared/travel-authority/ta-att-preview.
 import { TaSignComponent } from './shared/travel-authority/ta-sign.component';
 import { TaEditorComponent } from './shared/travel-authority/ta-editor.component';
 import { SalnEditorComponent } from './shared/saln/saln-editor.component';
+import { DriveUploadService } from './core/services/drive-upload.service';
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LegalModalComponent } from './shared/legal/legal-modal.component';
@@ -22,7 +23,7 @@ import { AuthService } from './core/services/auth.service';
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
-  constructor(public auth: AuthService) {}
+  constructor(public auth: AuthService, private drive: DriveUploadService) {}
   slow = signal(false);
   private slowTimer?: ReturnType<typeof setTimeout>;
   ngOnDestroy() { clearTimeout(this.slowTimer); }
@@ -34,7 +35,11 @@ export class AppComponent implements OnInit, OnDestroy {
     this.slowTimer = setTimeout(() => this.slow.set(true), 3000);
     this.auth.loadCurrentUser();
     if (Capacitor.isNativePlatform()) {
-      App.addListener('appUrlOpen', (event) => this.auth.handleDeepLink(event.url));
+      App.addListener('appUrlOpen', (event) => {
+        // A Google Drive / Gmail permission coming back from the browser is not a login.
+        if (this.drive.receiveFromBrowser(event.url)) return;
+        this.auth.handleDeepLink(event.url);
+      });
     }
   }
 }
