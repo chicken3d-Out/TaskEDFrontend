@@ -76,6 +76,8 @@
         <div class="popover user-menu">
           <a routerLink="/profile" class="menu-row" (click)="showUserMenu = false"><app-icon name="user" [size]="18" /> My profile</a>
           <button class="menu-row" type="button" (click)="theme.toggle(); showUserMenu = false"><app-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" [size]="18" /> {{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}</button>
+          <button class="menu-row" type="button" [disabled]="pushTesting()" (click)="testPush()"><app-icon name="bell" [size]="18" /> {{ pushTesting() ? 'Testing…' : 'Test notifications' }}</button>
+          @if (pushMsg()) { <p class="push-msg">{{ pushMsg() }}</p> }
           <button class="menu-row" type="button" (click)="bugs.openDialog(); showUserMenu = false"><app-icon name="bug" [size]="18" /> Report a bug</button>
           <button class="menu-row" (click)="auth.logout()"><app-icon name="logout" [size]="18" /> Sign out</button>
         </div>
