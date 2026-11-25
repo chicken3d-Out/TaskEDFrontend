@@ -114,7 +114,7 @@
               </div>
               <div class="evt">
                 <strong>{{ e.title }}</strong>
-                <small>{{ e.eventDate | date: 'EEE h:mm a' }}</small>
+                <small>{{ e.eventDate | date: (isAllDay(e) ? 'EEE' : 'EEE h:mm a') }}</small>
               </div>
               @if (e.zoomLink) {
                 <a [href]="e.zoomLink" target="_blank" rel="noopener" class="zoom" aria-label="Join Zoom">

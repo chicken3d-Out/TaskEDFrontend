@@ -8,7 +8,7 @@
         } @else if (event.note) {
           <span class="mine">My note · private</span> · {{ event.eventDate | date: 'EEE, MMM d' }}
         } @else {
-          {{ event.eventDate | date: 'EEE, MMM d · h:mm a' }} · posted by {{ event.createdBy.name }}
+          {{ event.eventDate | date: isAllDay(event) ? 'EEE, MMM d · \'All day\'' : 'EEE, MMM d · h:mm a' }} · posted by {{ event.createdBy.name }}
         }
       </span>
       @if (!event.holiday && event.description) { <p class="desc">{{ event.description }}</p> }
@@ -48,6 +48,8 @@
         <label>
           Date &amp; time
           <input type="datetime-local" formControlName="eventDate" />
+          <span class="checkbox-row"><input type="checkbox" formControlName="allDay" /> All day (no start time)</span>
+          <small class="hint">{{ form.value.allDay ? 'Everyone is notified at 7:00 AM that day.' : 'Everyone is notified 1 hour before, and when it starts.' }}</small>
         </label>
         <label>
           Zoom link (optional)

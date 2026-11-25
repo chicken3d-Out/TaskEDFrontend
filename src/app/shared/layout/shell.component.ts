@@ -37,13 +37,6 @@ export class ShellComponent implements OnInit {
   roleLabel = roleLabel;
   showNotifications = false;
   showUserMenu = false;
-  pushMsg = signal('');
-  pushTesting = signal(false);
-  async testPush() {
-    this.pushTesting.set(true);
-    this.pushMsg.set('');
-    try { this.pushMsg.set(await this.pushNotifications.test()); } finally { this.pushTesting.set(false); }
-  }
   showActive = false;
   sidebarOpen = signal(true);
   filesOpen = signal(true);

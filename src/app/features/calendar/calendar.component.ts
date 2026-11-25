@@ -47,8 +47,15 @@ export class CalendarComponent implements OnInit, OnDestroy {
     title: ['', Validators.required],
     description: ['', Validators.required],
     eventDate: ['', Validators.required],
+    allDay: [false],
     zoomLink: [''],
   });
+
+  // Saved at 12:00 AM = "all day" (no start time); the server reminds at 7 AM instead of 1 hour before.
+  isAllDay(e: { eventDate: string }): boolean {
+    const d = new Date(e.eventDate);
+    return d.getHours() === 0 && d.getMinutes() === 0;
+  }
 
   ngOnInit() {
     this.load(true);
@@ -256,13 +263,13 @@ export class CalendarComponent implements OnInit, OnDestroy {
       .create({
         title: raw.title!,
         description: raw.description!,
-        eventDate: new Date(raw.eventDate!).toISOString(),
+        eventDate: (raw.allDay ? new Date(raw.eventDate!.slice(0, 10) + 'T00:00:00') : new Date(raw.eventDate!)).toISOString(),
         zoomLink: raw.zoomLink || undefined,
         isAnnouncement: true,
       })
       .subscribe({
         next: () => {
-          this.form.reset({ title: '', description: '', eventDate: '', zoomLink: '' });
+          this.form.reset({ title: '', description: '', eventDate: '', allDay: false, zoomLink: '' });
           this.showForm = false;
           this.submitting = false;
           this.load(false);

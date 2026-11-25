@@ -6,7 +6,7 @@ import { TaSignComponent } from './shared/travel-authority/ta-sign.component';
 import { TaEditorComponent } from './shared/travel-authority/ta-editor.component';
 import { SalnEditorComponent } from './shared/saln/saln-editor.component';
 import { DriveUploadService } from './core/services/drive-upload.service';
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LegalModalComponent } from './shared/legal/legal-modal.component';
 import { BugReportDialogComponent } from './shared/bug-report/bug-report-dialog.component';
@@ -23,7 +23,7 @@ import { AuthService } from './core/services/auth.service';
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
-  constructor(public auth: AuthService, private drive: DriveUploadService) {}
+  constructor(public auth: AuthService, private drive: DriveUploadService, private zone: NgZone) {}
   slow = signal(false);
   private slowTimer?: ReturnType<typeof setTimeout>;
   ngOnDestroy() { clearTimeout(this.slowTimer); }
@@ -36,9 +36,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.auth.loadCurrentUser();
     if (Capacitor.isNativePlatform()) {
       App.addListener('appUrlOpen', (event) => {
-        // A Google Drive / Gmail permission coming back from the browser is not a login.
-        if (this.drive.receiveFromBrowser(event.url)) return;
-        this.auth.handleDeepLink(event.url);
+        // Phone callbacks arrive outside Angular. Run them inside it, otherwise the screen opened by the
+        // first sign-in is built outside Angular and its buttons (bell, profile menu) do nothing until the app restarts.
+        this.zone.run(() => {
+          // A Google Drive / Gmail permission coming back from the browser is not a login.
+          if (this.drive.receiveFromBrowser(event.url)) return;
+          this.auth.handleDeepLink(event.url);
+        });
       });
     }
   }
