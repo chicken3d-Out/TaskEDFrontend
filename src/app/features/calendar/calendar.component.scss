@@ -251,3 +251,9 @@ label {
 
 .hint { display: block; color: var(--muted); font-weight: 400; margin-top: 0.2rem; }
 .checkbox-row input { width: auto; }
+
+.linkrow { display: flex; gap: .5rem; align-items: stretch; }
+.linkrow input { flex: 1; min-width: 0; }
+.linkrow .btn { flex: none; display: inline-flex; align-items: center; gap: .35rem; }
+.copy-link { display: inline-flex; align-items: center; gap: .3rem; margin-left: .6rem; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .8rem; cursor: pointer; padding: .1rem .3rem; border-radius: 6px; }
+.copy-link:hover { background: var(--surface-2); }

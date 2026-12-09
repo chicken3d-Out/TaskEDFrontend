@@ -29,6 +29,11 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
           <span class="chip" [class.ok]="b.status === 'resolved'">{{ b.status === 'resolved' ? 'Resolved' : 'Open' }}</span>
         </div>
         <p class="desc">{{ b.description }}</p>
+        @if (b.photos?.length) {
+          <div class="shots">
+            @for (p of b.photos; track p) { <a [href]="p" target="_blank" rel="noopener" aria-label="Open the photo"><img [src]="p" alt="Photo attached to the report" loading="lazy" /></a> }
+          </div>
+        }
         <div class="meta">
           @if (b.page) { <span><app-icon name="list" [size]="13" /> {{ b.page }}</span> }
           @if (b.reporter?.email) { <span>{{ b.reporter!.email }}</span> }
@@ -51,6 +56,7 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
     .top { display: flex; align-items: flex-start; gap: .7rem; } .ico { background: var(--err-bg); color: var(--err-fg); border-radius: 10px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
     .res .ico { background: var(--ok-bg); color: var(--ok-fg); } .ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ttl small { color: var(--muted); }
     .chip.ok { background: var(--ok-bg); color: var(--ok-fg); } .desc { margin: 0; white-space: pre-wrap; }
+    .shots { display: flex; flex-wrap: wrap; gap: .5rem; } .shots img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); display: block; }
     .meta { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .78rem; color: var(--muted); } .meta span { display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; } .ua { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .note { display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; font-weight: 600; } .acts { display: flex; gap: .5rem; flex-wrap: wrap; }
     .empty { text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: .4rem; }

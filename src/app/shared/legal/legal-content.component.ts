@@ -2,7 +2,7 @@ import { Component, Input, inject } from '@angular/core';
 import { LegalService } from './legal.service';
 
 // Contact shown on both documents. Change it here if the support address changes.
-const CONTACT_EMAIL = 'vinceeentontuca@gmail.com';
+const CONTACT_EMAIL = 'vincent.ontuca@deped.gov.ph';
 
 // The Privacy Policy and Terms of Service text. Shown inside a modal in the app,
 // and on the public /privacy and /terms pages (Google needs a web address for each).
@@ -33,13 +33,14 @@ const CONTACT_EMAIL = 'vinceeentontuca@gmail.com';
         <p>These terms may change. Continued use after a change means you accept it.</p>
 
         <h2>7. Contact</h2>
-        <p>ICT Unit, Schools Division of Leyte · <a href="mailto:{{ email }}">{{ email }}</a></p>
+        <p>TaskEd is developed and maintained by <strong>Vincent G. Ontuca</strong>, Administrative Officer, Gapas Elementary School, Sta. Fe District, Schools Division of Leyte.</p>
+        <p>Questions, concerns or requests: <a href="mailto:{{ email }}">{{ email }}</a></p>
       } @else {
         <h1>Privacy Policy</h1>
         <p class="meta">TaskEd · Schools Division of Leyte, Department of Education · Last updated {{ updated }}</p>
 
         <h2>1. Who we are</h2>
-        <p>TaskEd is operated by the ICT Unit of the Schools Division of Leyte, Department of Education, Philippines. It helps DepEd personnel manage tasks, a shared calendar, school records and personal files.</p>
+        <p>TaskEd is operated by the Schools Division of Leyte, Department of Education, Philippines, and is developed and maintained by Vincent G. Ontuca, Administrative Officer at Gapas Elementary School, Sta. Fe District. It helps DepEd personnel manage tasks, a shared calendar, school records and personal files.</p>
 
         <h2>2. What we collect</h2>
         <ul>
@@ -49,9 +50,9 @@ const CONTACT_EMAIL = 'vinceeentontuca@gmail.com';
         </ul>
 
         <h2>3. Google permissions</h2>
-        <p>TaskEd asks Google for only your <strong>name, email address and profile picture</strong>, to sign you in. It does <strong>not</strong> ask for access to your Google Drive or your Google Calendar, and it never changes anything in your Google account.</p>
+        <p>TaskEd asks Google for only your <strong>name, email address and profile picture</strong>, to sign you in. Signing in never gives TaskEd access to your Google Drive or Calendar, and it never changes anything in your Google account.</p>
         <ul>
-          <li><strong>Files.</strong> Your files stay in your own Google Drive or OneDrive. If you want TaskEd to list a file, you paste its share link; TaskEd stores only that link, a label and a school year.</li>
+          <li><strong>Google Drive (only when you upload).</strong> The first time you upload a file, Google asks for your permission to let TaskEd create and manage <strong>only the files TaskEd itself puts in your Drive</strong> (the <code>drive.file</code> permission). TaskEd cannot see or open your other Drive files. The access token stays in your browser and is never stored on our servers. Uploaded files are private to you. TaskEd stores only the link, a label and a school year. You can also add a share link from Drive or OneDrive yourself.</li>
           <li><strong>Calendar (optional).</strong> If you choose, you can paste the private iCal address of your Google Calendar so your own events show in TaskEd. TaskEd only reads that address, never writes to it. The address is stored encrypted, and you can remove it at any time. Your events are shown only to you.</li>
         </ul>
         <p>TaskEd's use of information received from Google adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>. We do not use your data for advertising and do not sell it.</p>
@@ -81,7 +82,8 @@ const CONTACT_EMAIL = 'vinceeentontuca@gmail.com';
         <p>If this policy changes, the date above is updated.</p>
 
         <h2>9. Contact</h2>
-        <p>ICT Unit, Schools Division of Leyte · <a href="mailto:{{ email }}">{{ email }}</a></p>
+        <p>TaskEd is developed and maintained by <strong>Vincent G. Ontuca</strong>, Administrative Officer, Gapas Elementary School, Sta. Fe District, Schools Division of Leyte.</p>
+        <p>Questions, concerns or requests: <a href="mailto:{{ email }}">{{ email }}</a></p>
       }
     `,
   styles: [`
@@ -101,7 +103,7 @@ export class LegalContentComponent {
   private legal = inject(LegalService);
   kind = () => this._kind;
   email = CONTACT_EMAIL;
-  updated = 'November 2026';
+  updated = 'December 2026';
 
   // Links between the two documents switch inside the modal instead of leaving the page.
   go(ev: Event, to: 'privacy' | 'terms') {

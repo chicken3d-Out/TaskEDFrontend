@@ -155,4 +155,16 @@
   <main>
     <router-outlet></router-outlet>
   </main>
+  @if (confirmClear()) {
+    <div class="cf-bd" (click)="confirmClear.set(false)"></div>
+    <div class="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cf-t">
+      <span class="cf-ic"><app-icon name="trash" [size]="24"></app-icon></span>
+      <h3 id="cf-t">Clear all notifications?</h3>
+      <p>This removes all {{ notifications.notifications().length }} notification(s) from your list. This cannot be undone.</p>
+      <div class="cf-acts">
+        <button type="button" class="btn ghost" (click)="confirmClear.set(false)" [disabled]="clearing()"><app-icon name="x" [size]="16"></app-icon> Cancel</button>
+        <button type="button" class="btn cf-danger" (click)="doClearNotifications()" [disabled]="clearing()"><app-icon name="trash" [size]="16"></app-icon> {{ clearing() ? 'Clearing…' : 'Yes, clear all' }}</button>
+      </div>
+    </div>
+  }
 </div>

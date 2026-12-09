@@ -16,6 +16,7 @@
         <a [href]="event.zoomLink" (click)="openMeeting($event, event.zoomLink)" class="zoom-link">
           <app-icon name="video" [size]="16" /> {{ isTeams(event.zoomLink) ? 'Join on Microsoft Teams' : 'Join meeting' }}
         </a>
+        <button type="button" class="copy-link" (click)="copyLink(event.zoomLink)"><app-icon name="copy" [size]="14" /> {{ copiedLink === event.zoomLink ? 'Copied' : 'Copy link' }}</button>
       }
     </div>
     @if (event.note) {
@@ -53,8 +54,12 @@
         </label>
         <label>
           Microsoft Teams link (optional)
-          <input formControlName="zoomLink" type="url" placeholder="https://teams.microsoft.com/l/meetup-join/…" />
-          <small class="hint">Anyone who taps it joins in the Teams app, or in the browser if the app is not installed.</small>
+          <span class="linkrow">
+            <input formControlName="zoomLink" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Paste the Teams meeting link here" (paste)="onLinkPaste($event)" />
+            <button type="button" class="btn secondary" (click)="pasteLink()"><app-icon name="clipboard" [size]="16" /> Paste</button>
+          </span>
+          @if (linkMsg) { <small class="hint">{{ linkMsg }}</small> }
+          <small class="hint">Paste the real link exactly as Teams gives it. Anyone who taps it joins in the Teams app, or in the browser if the app is not installed.</small>
         </label>
       </div>
       @if (error) {

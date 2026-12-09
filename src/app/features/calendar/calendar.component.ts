@@ -1,4 +1,4 @@
-import { openMeeting, isTeamsUrl } from '../../core/utils/meeting-link';
+import { openMeeting, isTeamsUrl, extractTeamsUrl, copyText } from '../../core/utils/meeting-link';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -54,6 +54,31 @@ export class CalendarComponent implements OnInit, OnDestroy {
 
   // Saved at 12:00 AM = "all day" (no start time); the server reminds at 7 AM instead of 1 hour before.
   readonly openMeeting = openMeeting;
+  linkMsg = '';
+  copiedLink = '';
+
+  // keep only the web address, whatever else came with the pasted text
+  onLinkPaste(ev: ClipboardEvent) {
+    const text = ev.clipboardData?.getData('text') ?? '';
+    if (!text) return;
+    ev.preventDefault();
+    this.setLink(text);
+  }
+  async pasteLink() {
+    try {
+      this.setLink(await navigator.clipboard.readText());
+    } catch {
+      this.linkMsg = 'Could not read the clipboard. Press and hold in the box, then choose Paste.';
+    }
+  }
+  private setLink(text: string) {
+    const url = extractTeamsUrl(text);
+    this.form.patchValue({ zoomLink: url });
+    this.linkMsg = !url ? 'Nothing to paste. Copy the Teams meeting link first.' : isTeamsUrl(url) ? 'Link pasted.' : 'That is not a Microsoft Teams link.';
+  }
+  async copyLink(url: string) {
+    if (await copyText(url)) { this.copiedLink = url; setTimeout(() => (this.copiedLink = ''), 1800); }
+  }
   readonly isTeams = isTeamsUrl;
 
   isAllDay(e: { eventDate: string }): boolean {
@@ -260,7 +285,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
 
   submit() {
     if (this.form.invalid) return;
-    const link = (this.form.value.zoomLink ?? '').trim();
+    const link = extractTeamsUrl(this.form.value.zoomLink ?? '');
     if (link && !isTeamsUrl(link)) { this.error = 'Please paste a Microsoft Teams meeting link (it starts with https://teams.microsoft.com/…).'; return; }
     this.submitting = true;
     this.error = null;
@@ -270,7 +295,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         title: raw.title!,
         description: raw.description!,
         eventDate: (raw.allDay ? new Date(raw.eventDate!.slice(0, 10) + 'T00:00:00') : new Date(raw.eventDate!)).toISOString(),
-        zoomLink: raw.zoomLink || undefined,
+        zoomLink: link || undefined,
         isAnnouncement: true,
       })
       .subscribe({

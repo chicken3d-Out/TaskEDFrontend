@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface BugReportView {
-  id: string; title: string; description: string; page: string | null; userAgent: string | null; status: 'open' | 'resolved'; adminNote: string | null;
+  id: string; title: string; description: string; photos: string[]; page: string | null; userAgent: string | null; status: 'open' | 'resolved'; adminNote: string | null;
   reporter: { id: string; name: string; role: string | null; email: string | null } | null; createdAt: string; updatedAt: string;
 }
 
@@ -17,7 +17,7 @@ export class BugReportsService {
   openDialog() { this.dialog.set(true); }
   closeDialog() { this.dialog.set(false); }
 
-  create(body: { title: string; description: string; page: string; userAgent: string }): Observable<{ ok: true }> { return this.http.post<{ ok: true }>(this.base, body); }
+  create(body: { title: string; description: string; photos?: string[]; page: string; userAgent: string }): Observable<{ ok: true }> { return this.http.post<{ ok: true }>(this.base, body); }
   list(): Observable<BugReportView[]> { return this.http.get<BugReportView[]>(this.base); }
   openCount(): Observable<{ count: number }> { return this.http.get<{ count: number }>(`${this.base}/open-count`); }
   setStatus(id: string, body: { status?: 'open' | 'resolved'; note?: string }): Observable<BugReportView> { return this.http.post<BugReportView>(`${this.base}/${id}/status`, body); }

@@ -38,8 +38,12 @@ export class ShellComponent implements OnInit {
   showNotifications = false;
   showUserMenu = false;
   showActive = false;
-  clearNotifications() {
-    if (confirm('Clear all your notifications?')) this.notifications.clearAll();
+  confirmClear = signal(false);
+  clearing = signal(false);
+  clearNotifications() { this.showNotifications = false; this.confirmClear.set(true); }
+  async doClearNotifications() {
+    this.clearing.set(true);
+    try { await this.notifications.clearAll(); } finally { this.clearing.set(false); this.confirmClear.set(false); }
   }
   sidebarOpen = signal(true);
   filesOpen = signal(true);
