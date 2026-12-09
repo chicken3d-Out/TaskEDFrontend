@@ -114,3 +114,5 @@ h1 {
   background: var(--surface-2);
   color: var(--muted);
 }
+
+.meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .35rem; }

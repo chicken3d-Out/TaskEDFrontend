@@ -37,6 +37,18 @@ export class MyFilesComponent implements OnInit {
   preview = inject(FilePreviewService);
   auth = inject(AuthService);
   drive = inject(DriveUploadService);
+  pendTab: 'todo' | 'done' = 'todo';
+  wide = typeof window === 'undefined' || window.innerWidth >= 700; // the tip starts folded on a phone
+  get head(): { title: string; icon: string } {
+    switch (this.tab) {
+      case 'working': return { title: 'Working Directory', icon: 'folder' };
+      case 'travel': return { title: 'Travel Authority', icon: 'plane' };
+      case 'pending': return { title: 'Pending for Signature', icon: 'pen' };
+      case 'credits': return { title: 'Service Credits', icon: 'file-text' };
+      case 'number': return { title: 'TA Number', icon: 'file-text' };
+      default: return { title: 'File Storage', icon: 'folder' };
+    }
+  }
   tab: 'working' | 'storage' | 'travel' | 'pending' | 'number' | 'credits' = 'working';
   private route = inject(ActivatedRoute);
   private router = inject(Router);

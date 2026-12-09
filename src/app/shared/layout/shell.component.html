@@ -51,7 +51,15 @@
       </button>
       @if (showNotifications) {
         <div class="popover notif-panel">
-          <div class="pop-title">Notifications</div>
+          <div class="pop-title notif-head">
+            <span>Notifications</span>
+            @if (notifications.notifications().length > 0) {
+              <span class="notif-acts">
+                @if (notifications.unreadCount() > 0) { <button type="button" (click)="notifications.markAllRead()">Mark all as read</button> }
+                <button type="button" class="clr" (click)="clearNotifications()">Clear all</button>
+              </span>
+            }
+          </div>
           @if (notifications.notifications().length === 0) {
             <p class="empty">No notifications yet.</p>
           }

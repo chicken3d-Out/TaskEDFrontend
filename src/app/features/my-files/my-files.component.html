@@ -1,18 +1,37 @@
 <div class="page">
-  <h1 class="page-title"><app-icon name="folder" [size]="22" /> My files</h1>
-  <p class="sub">
-    Your documents are saved in <strong>your own Google Drive</strong>, not on TaskEd. TaskEd keeps only a link, and
-    this list is private: nobody else, including the Administrator, can see or open your files.
-  </p>
+  <header class="mf-head">
+    <span class="mf-ico"><app-icon [name]="head.icon" [size]="24" /></span>
+    <div class="mf-titles">
+      <small>My files</small>
+      <h1>{{ head.title }}</h1>
+    </div>
+    @if (tab === 'storage' && view) { <span class="mf-count">{{ view.files.length }} file{{ view.files.length === 1 ? '' : 's' }}</span> }
+  </header>
+  @if (tab === 'working' || tab === 'storage') {
+    <p class="sub">
+      Your documents are saved in <strong>your own Google Drive</strong>, not on TaskEd. TaskEd keeps only a link, and
+      this list is private: nobody else, including the Administrator, can see or open your files.
+    </p>
+  }
 
   @if (tab === 'working') {
     <app-working-files />
   } @else if (tab === 'travel') {
     <app-travel-authority />
   } @else if (tab === 'pending') {
-    <h2 class="ph">Leave (Form 6) waiting for your signature</h2>
-    <app-leave [hideBar]="true" [pendingOnly]="true" />
-    @if (canTravelSign) { <h2 class="ph">Travel Authority waiting for your signature</h2><app-ta-log mode="pending" /> }
+    <div class="seg" role="tablist">
+      <button type="button" role="tab" [class.on]="pendTab === 'todo'" [attr.aria-selected]="pendTab === 'todo'" (click)="pendTab = 'todo'"><app-icon name="pen" [size]="16" /> For signature</button>
+      <button type="button" role="tab" [class.on]="pendTab === 'done'" [attr.aria-selected]="pendTab === 'done'" (click)="pendTab = 'done'"><app-icon name="check" [size]="16" /> Signed</button>
+    </div>
+    @if (pendTab === 'todo') {
+      <h2 class="ph">Leave (Form 6) waiting for your signature</h2>
+      <app-leave [hideBar]="true" [pendingOnly]="true" />
+      @if (canTravelSign) { <h2 class="ph">Travel Authority waiting for your signature</h2><app-ta-log mode="pending" /> }
+    } @else {
+      <h2 class="ph">Leave (Form 6) you signed</h2>
+      <app-leave [hideBar]="true" [signedOnly]="true" />
+      @if (canTravelSign) { <h2 class="ph">Travel Authority you signed</h2><app-ta-log mode="signed" /> }
+    }
   } @else if (tab === 'credits') {
     <app-service-credits />
   } @else if (tab === 'number') {
@@ -21,14 +40,14 @@
   @if (loading) {
     <app-loading [compact]="true" />
   } @else if (view) {
-    <div class="card tip">
-      <strong>Where your files go</strong>
+    <details class="card tip" [attr.open]="wide ? '' : null">
+      <summary><strong>Where your files go</strong></summary>
       <span>
         <em>TaskEd Files</em> › <em>Personal Files</em> or <em>Scanned Files</em> › <em>S.Y. {{ view.currentYear }}</em>
         (the latest five school years are kept, and a new one starts every June). Folders are created for you automatically when
         you upload, and you can add your own folder too. Google asks your permission the first time you upload. It only lets TaskEd see the files it saves, never the rest of your Drive.
       </span>
-    </div>
+    </details>
 
     <form class="card up" (ngSubmit)="pasteMode ? add() : upload()">
       <h2>{{ pasteMode ? 'Add a file link' : 'Upload a file' }}</h2>

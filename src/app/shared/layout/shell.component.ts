@@ -38,6 +38,9 @@ export class ShellComponent implements OnInit {
   showNotifications = false;
   showUserMenu = false;
   showActive = false;
+  clearNotifications() {
+    if (confirm('Clear all your notifications?')) this.notifications.clearAll();
+  }
   sidebarOpen = signal(true);
   filesOpen = signal(true);
   private ta = inject(TravelAuthorityService);

@@ -5,9 +5,9 @@
     <div class="ticket-header">
       <div>
         <h1>{{ ticket.title }}</h1>
-        <p class="meta">
-          Filed by {{ ticket.requester.name }} ({{ ticket.school.name }}) · Assigned to
-          {{ ticket.assignedAo.name }}
+        <p class="meta people">
+          <span class="person"><app-avatar [url]="ticket.requester.avatarUrl" [name]="ticket.requester.name" [size]="24" /> Filed by {{ ticket.requester.name }} ({{ ticket.school.name }})</span>
+          <span class="person">· Assigned to <app-avatar [url]="ticket.assignedAo.avatarUrl" [name]="ticket.assignedAo.name" [size]="24" /> {{ ticket.assignedAo.name }}</span>
         </p>
       </div>
       <span class="status status-{{ ticket.status }}"><app-icon [name]="statusIcons[ticket.status]" [size]="14" /> {{ statusLabels[ticket.status] }}</span>
@@ -23,7 +23,7 @@
       @for (update of ticket.updates; track update.id) {
         <div class="update-item">
           <div class="update-head">
-            <strong class="who"><span class="av">{{ update.author.name.charAt(0) }}</span>{{ update.author.name }}</strong>
+            <strong class="who"><app-avatar [url]="update.author.avatarUrl" [name]="update.author.name" [size]="28" />{{ update.author.name }}</strong>
             @if (update.attachmentRequest) {
               <span class="tag">requested attachment</span>
             }
@@ -56,7 +56,7 @@
 
           <label class="file-row">
             Attach a picture (optional)
-            <input type="file" accept="image/jpeg" (change)="onUpdateImageSelected($event)" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onUpdateImageSelected($event)" />
           </label>
 
           @if (isAssignedAo) {
@@ -94,11 +94,11 @@
         <section class="actions">
           <h2><app-icon name="upload" [size]="18" /> Upload an attachment</h2>
           <p class="hint">
-            Requested by the AO? Attach the file here (JPG or PDF only) - it uploads
+            Requested by the AO? Attach the file here (a picture or a PDF only) - it uploads
             straight to storage.
           </p>
           <div class="upload-box">
-            <input type="file" accept="image/jpeg,application/pdf" (change)="onAttachmentSelected($event)" [disabled]="uploadingAttachment" />
+            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onAttachmentSelected($event)" [disabled]="uploadingAttachment" />
             @if (uploadingAttachment) {
               <app-loading [compact]="true" label="Uploading…" />
             }

@@ -7,12 +7,13 @@ import { AuthService } from '../../core/services/auth.service';
 import { RealtimeService } from '../../core/services/realtime.service';
 import { Role } from '../../core/models/user.model';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { LoadingComponent } from '../../shared/loading/loading.component';
 
 @Component({
   selector: 'app-ticket-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, LoadingComponent, IconComponent],
+  imports: [CommonModule, RouterLink, LoadingComponent, IconComponent, AvatarComponent],
   templateUrl: './ticket-list.component.html',
   styleUrl: './ticket-list.component.scss',
 })

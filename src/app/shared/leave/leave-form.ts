@@ -80,13 +80,7 @@ export async function buildForm6(v: LeaveView): Promise<HTMLElement> {
   // 6.C
   put(page, f['days'], esc(dayWord(d.days)), { bold: true }); put(page, f['dates'], esc(d.dates.toUpperCase()), { bold: true });
 
-  // 7.A (filled from the credits when the AO approves; nobody types it)
-  const c = v.credit;
-  if (c) {
-    put(page, f['asOf'], esc(longDate(c.asOf)), { size: 8 });
-    if (c.vl) { put(page, f['vlEarned'], num(c.vl.earned), { size: 10, valign: 'middle' }); put(page, f['vlLess'], num(c.vl.less), { size: 10, valign: 'middle' }); put(page, f['vlBal'], num(c.vl.balance), { size: 10, valign: 'middle' }); }
-    if (c.sl) { put(page, f['slEarned'], num(c.sl.earned), { size: 10, valign: 'middle' }); put(page, f['slLess'], num(c.sl.less), { size: 10, valign: 'middle' }); put(page, f['slBal'], num(c.sl.balance), { size: 10, valign: 'middle' }); }
-  }
+  // 7.A (credits) is left blank on purpose: it is filled in by hand, nothing is computed here
   put(page, f['hrmo'], `<b style="font-size:${10 * FS * K}px">${esc(v.printed.hrmo)}</b>${v.printed.hrmoTitle ? `<i>${esc(v.printed.hrmoTitle)}</i>` : ''}`, { size: 8 });
   // 7.B
   const rec = v.recommendation;
@@ -148,6 +142,7 @@ export function suggestKind(type: string, kinds: string[]): string {
   if (type === 'Mandatory/Forced Leave') return pick('fl');
   if (type === 'Vacation Leave') return pick('vl', 'service_credit');
   if (type === 'Sick Leave') return pick('sl', 'service_credit');
-  if (type === 'Others') return pick('wellness');
+  if (type === 'Wellness Leave' || type === 'Others') return pick('wellness');
+  if (type === 'Compensatory Time Off (CTO)') return pick('cto');
   return '';
 }

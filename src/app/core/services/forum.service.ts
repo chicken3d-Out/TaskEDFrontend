@@ -43,6 +43,9 @@ export class ForumService {
   reject(id: string, reason?: string) {
     return this.http.post<ForumQuestion>(`${this.base}/questions/${id}/reject`, { reason });
   }
+  clearAll() {
+    return this.http.delete(`${this.base}/questions`);
+  }
   remove(id: string) {
     return this.http.delete(`${this.base}/questions/${id}`);
   }

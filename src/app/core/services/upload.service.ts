@@ -9,20 +9,20 @@ interface SignedUpload {
 }
 
 // Mirrors the backend allow-list so people get an immediate, clear error.
-const ALLOWED_TYPES = new Set(['image/jpeg', 'application/pdf']);
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 @Injectable({ providedIn: 'root' })
 export class UploadService {
   constructor(private http: HttpClient) {}
 
-  // Ticket attachments / update images: JPG or PDF only.
+  // Ticket attachments / update images: a picture or a PDF only.
   // (1) ask our API to sign an upload, (2) send the file straight to
   // Cloudinary. The file never passes through our backend. Returns the
   // permanent https URL to save on the ticket/update.
   async uploadFile(file: File): Promise<string> {
     if (!ALLOWED_TYPES.has(file.type)) {
-      throw new Error('Only JPG images and PDF files are accepted.');
+      throw new Error('Only pictures (JPG, PNG, WEBP) and PDF files are accepted.');
     }
     if (file.size > MAX_BYTES) {
       throw new Error('That file is too large (10 MB maximum).');

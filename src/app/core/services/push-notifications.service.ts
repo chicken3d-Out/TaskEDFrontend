@@ -27,12 +27,13 @@ export class PushNotificationsService {
     // The server names this channel ('tasked') in every push it sends.
     try {
       await PushNotifications.createChannel({
-        id: 'tasked',
+        id: 'tasked_dudun', // a channel's sound cannot be changed once made, so the "du-dun" one is a new channel
         name: 'TaskEd notifications',
         description: 'Tasks, approvals, events and other updates',
         importance: 5,
         visibility: 1,
         vibration: true,
+        sound: 'dudun.wav',
       });
     } catch { /* not supported on this Android version */ }
 

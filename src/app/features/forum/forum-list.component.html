@@ -6,6 +6,11 @@
         {{ isAdmin ? 'Approve questions before Administrative Officers can see them.' : 'A place for Administrative Officers to ask and answer. Questions are approved by an Administrator first.' }}
       </p>
     </div>
+    @if (isAdmin) {
+      <button class="new-btn" type="button" (click)="clearAll()" style="background:var(--danger-bg,#fee2e2);color:var(--danger-fg,#b91c1c)">
+        <app-icon name="trash" [size]="17" /> Clear all questions
+      </button>
+    }
     @if (!isAdmin) {
       <button class="new-btn" (click)="showForm = !showForm">
         <app-icon [name]="showForm ? 'x' : 'plus'" [size]="17" /> {{ showForm ? 'Cancel' : 'Ask a question' }}

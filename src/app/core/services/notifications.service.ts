@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
 import { RealtimeService } from './realtime.service';
 import { AuthService } from './auth.service';
+import { Capacitor } from '@capacitor/core';
 
 export interface AppNotification {
   id: string;
@@ -34,7 +35,30 @@ export class NotificationsService {
     this.realtime.on<AppNotification>('notification', (n) => {
       this.notifications.update((list) => [n, ...list]);
       this.unreadCount.update((c) => c + 1);
+      this.duDun();
     });
+  }
+
+  // The same simple "du-dun" the phone plays for a banner, for when the app is open (phone app only).
+  private ctx: AudioContext | null = null;
+  private duDun() {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      const AC = (window as any).AudioContext || (window as any).webkitAudioContext;
+      this.ctx = this.ctx ?? new AC();
+      const c = this.ctx!;
+      void c.resume();
+      const note = (f: number, at: number, len: number, vol: number) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, c.currentTime + at);
+        g.gain.exponentialRampToValueAtTime(vol, c.currentTime + at + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + at + len);
+        o.connect(g); g.connect(c.destination); o.start(c.currentTime + at); o.stop(c.currentTime + at + len + 0.05);
+      };
+      note(659.25, 0, 0.18, 0.3);
+      note(440, 0.2, 0.5, 0.35);
+    } catch { /* sound is a nicety; never break notifications */ }
   }
 
   markRead(id: string) {
@@ -43,6 +67,20 @@ export class NotificationsService {
         list.map((n) => (n.id === id ? { ...n, read: true } : n)),
       );
       this.unreadCount.update((c) => Math.max(0, c - 1));
+    });
+  }
+
+  markAllRead() {
+    this.http.patch(`${this.base}/read-all`, {}).subscribe(() => {
+      this.notifications.update((list) => list.map((n) => ({ ...n, read: true })));
+      this.unreadCount.set(0);
+    });
+  }
+
+  clearAll() {
+    this.http.delete(this.base).subscribe(() => {
+      this.notifications.set([]);
+      this.unreadCount.set(0);
     });
   }
 

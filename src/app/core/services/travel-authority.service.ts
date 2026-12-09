@@ -53,6 +53,7 @@ export class TravelAuthorityService {
   bump() { this.version.update((v) => v + 1); }
 
   mine(): Observable<TaRecord[]> { return this.http.get<TaRecord[]>(this.base); }
+  signed(): Observable<TaRecord[]> { return this.http.get<TaRecord[]>(`${this.base}/signed`); }
   inbox(): Observable<TaRecord[]> { return this.http.get<TaRecord[]>(`${this.base}/inbox`); }
   get(id: string): Observable<TaRecord> { return this.http.get<TaRecord>(`${this.base}/${id}`); }
   route(outside: boolean, requesterId?: string): Observable<TaRoute> {

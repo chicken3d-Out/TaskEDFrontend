@@ -32,6 +32,23 @@ import { IconComponent } from '../../shared/icon/icon.component';
     @if (error) { <p class="error">{{ error }}</p> }
     @if (msg) { <p class="muted">{{ msg }}</p> }
 
+    @if (mode === 'signed') {
+      @if (!signedRows.length) { <p class="muted">{{ loaded ? 'You have not signed any Travel Authority yet.' : 'Loading…' }}</p> }
+      @for (r of signedRows; track r.id) {
+        <div class="card frow trow">
+          <span class="ico"><app-icon name="plane" [size]="20" /></span>
+          <div class="info">
+            <strong>{{ r.data.name }}</strong>
+            <small>{{ summary(r) }}</small>
+            <small><span class="chip" [class.ok]="r.status === 'approved'">{{ status(r) }}</span> @if (r.taNumber) { <span class="chip ok">No. {{ r.taNumber }}</span> }</small>
+          </div>
+          <div class="acts">
+            <button class="btn secondary" type="button" (click)="open(r)"><app-icon name="eye" [size]="16" /> Preview</button>
+            <button class="btn secondary" type="button" (click)="download(r)" [disabled]="busy"><app-icon name="download" [size]="16" /> Download</button>
+          </div>
+        </div>
+      }
+    }
     @if (mode === 'pending' && !todo.length) { <p class="muted">Nothing is waiting for your signature right now.</p> }
     @if (!teacher && todo.length) {
       <section class="card todo">
@@ -122,7 +139,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
   `],
 })
 export class TaLogComponent implements OnInit {
-  @Input() mode: 'log' | 'pending' = 'log';
+  @Input() mode: 'log' | 'pending' | 'signed' = 'log';
   @Input() teacher: { id: string; name: string; position: string; station: string } | null = null;
   private api = inject(TravelAuthorityService);
   private auth = inject(AuthService);
@@ -133,6 +150,7 @@ export class TaLogComponent implements OnInit {
 
   all: TaRecord[] = [];
   inbox: TaRecord[] = [];
+  signedRows: TaRecord[] = [];
   loaded = false;
   busy = false;
   error = '';
@@ -153,8 +171,10 @@ export class TaLogComponent implements OnInit {
   canApply() { return true; }
   private isSigning(r: TaRecord) { return r.myTurn === 'countersign' || r.myTurn === 'recommending' || r.myTurn === 'approving'; }
   get todo(): TaRecord[] {
+    if (this.mode === 'signed') return [];
     if (this.mode === 'pending') return this.inbox.filter((r) => this.isSigning(r));
-    return this.hasPendingTab ? this.inbox.filter((r) => !this.isSigning(r)) : this.inbox;
+    // here only what really needs me (sending a signed form by email, signing my own); signatures are in "Pending for Signature"
+    return this.inbox.filter((r) => !this.isSigning(r));
   }
   viewAtt(r: TaRecord, a: TaAttachment) { void this.attPreview.open(r.id, a); }
   firstName() { return (this.teacher?.name ?? '').split(' ')[0]; }
@@ -169,6 +189,7 @@ export class TaLogComponent implements OnInit {
       void this.autoSync();
     }).catch((e) => { this.loaded = true; this.error = e?.error?.message ?? 'Could not load your Travel Authorities.'; });
     if (!this.teacher) firstValueFrom(this.api.inbox()).then((r) => (this.inbox = r)).catch(() => {});
+    if (this.mode === 'signed') firstValueFrom(this.api.signed()).then((r) => { this.signedRows = r; this.loaded = true; }).catch(() => { this.loaded = true; });
   }
 
   // rebuild the single Drive copy of anything that was signed by someone else meanwhile

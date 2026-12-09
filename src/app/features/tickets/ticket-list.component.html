@@ -27,6 +27,7 @@
           <div class="title-col">
             <strong>{{ ticket.title }}</strong>
             <span class="meta">
+              <app-avatar [url]="ticket.requester.avatarUrl" [name]="ticket.requester.name" [size]="20" />
               {{ ticket.requester.name }} · {{ ticket.school.name }}
               @if (isMine(ticket)) {
                 <span class="mine-tag">yours</span>

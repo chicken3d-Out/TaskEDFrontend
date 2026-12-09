@@ -43,7 +43,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
           @if (a.applicant.id === me?.id || a.filedBy?.id === me?.id) { <button class="btn secondary danger" type="button" (click)="removeCard(a)" [disabled]="busy"><app-icon name="trash" [size]="16" /> Delete</button> }
         </div>
       </div>
-    } @empty { @if (loaded) { <p class="muted">{{ pendingOnly ? 'No leave applications are waiting for your signature.' : 'No leave applications yet.' }}</p> } @else { <app-loading [compact]="true" label="Loading leave applications…" /> } }
+    } @empty { @if (loaded) { <p class="muted">{{ pendingOnly ? 'No leave applications are waiting for your signature.' : signedOnly ? 'You have not signed any leave application yet.' : 'No leave applications yet.' }}</p> } @else { <app-loading [compact]="true" label="Loading leave applications…" /> } }
 
     @if (dlg === 'form') {
       <div class="bd" (click)="dlg = null"></div>
@@ -56,8 +56,9 @@ import { IconComponent } from '../../shared/icon/icon.component';
           <label>First name<input [(ngModel)]="f.firstName" /></label>
           <label>Middle name<input [(ngModel)]="f.middleName" /></label>
           <label>Salary (optional)<input [(ngModel)]="f.salary" /></label>
-          <label>Type of leave<select [(ngModel)]="f.leaveType" (ngModelChange)="typeChanged()">@for (t of types; track t) { <option [value]="t">{{ t }}</option> }</select></label>
-          @if (f.leaveType === 'Others') { <label>Others: type the leave (e.g. Wellness Leave)<input [(ngModel)]="f.otherLeave" /></label> }
+          <label>Type of leave<select [ngModel]="typeSel" (ngModelChange)="setType($event)">@for (t of typeChoices; track t) { <option [value]="t">{{ t }}</option> }</select></label>
+          @if (typeSel === 'Others') { <label>Others: type the leave<input [(ngModel)]="f.otherLeave" /></label> }
+          @if (typeSel === WELLNESS || typeSel === CTO) { <small class="muted">Form 6 has no box for this, so it is written beside "Others".</small> }
           <label>Working days applied for<input type="number" min="0.5" step="0.5" inputmode="decimal" [(ngModel)]="f.days" /></label>
           <label>Inclusive dates<input [(ngModel)]="f.dates" placeholder="e.g. December 3-5, 2026" /></label>
         </div>
@@ -70,8 +71,8 @@ import { IconComponent } from '../../shared/icon/icon.component';
         </details>
         @if (kinds.length) {
           <fieldset class="kinds"><legend>Deduct this leave from</legend>
-            <label class="rad"><input type="radio" name="kind" [value]="''" [(ngModel)]="kind" /> Nothing (no deduction)</label>
-            @for (k of kinds; track k.kind) { <label class="rad"><input type="radio" name="kind" [value]="k.kind" [(ngModel)]="kind" /> {{ k.label }}</label> }
+            <label class="rad"><input type="radio" name="kind" [value]="''" [ngModel]="kind" (ngModelChange)="kind = $event" /> Nothing (no deduction)</label>
+            @for (k of kinds; track k.kind) { <label class="rad"><input type="radio" name="kind" [value]="k.kind" [ngModel]="kind" (ngModelChange)="kindChanged($event)" /> {{ k.label }}</label> }
           </fieldset>
         }
         @if (error) { <p class="error">{{ error }}</p> }
@@ -150,6 +151,7 @@ export class LeaveComponent implements OnInit {
   @ViewChild('scroll') scroll?: ElementRef<HTMLElement>;
 
   @Input() hideBar = false;
+  @Input() signedOnly = false; // only the ones I already signed for someone else
   @Input() pendingOnly = false; // only the applications waiting for my signature
   @Output() changed = new EventEmitter<void>();
   @Input() person: { id: string; name: string; position?: string; station?: string } | null = null;
@@ -176,7 +178,7 @@ export class LeaveComponent implements OnInit {
   }
 
   async reload() {
-    try { const all = await firstValueFrom(this.api.list()); this.list = this.pendingOnly ? all.filter((x) => x.myTurn) : this.person ? all.filter((x) => x.applicant.id === this.person!.id) : all; this.error = ''; } catch (e: any) { this.error = e?.error?.message ?? 'Could not load your leave applications.'; }
+    try { const all = await firstValueFrom(this.api.list()); this.list = this.signedOnly ? all.filter((x) => !x.myTurn && x.applicant.id !== this.me?.id && !!x.sigs?.signatory) : this.pendingOnly ? all.filter((x) => x.myTurn) : this.person ? all.filter((x) => x.applicant.id === this.person!.id) : all; this.error = ''; } catch (e: any) { this.error = e?.error?.message ?? 'Could not load your leave applications.'; }
     this.loaded = true;
   }
 
@@ -218,7 +220,34 @@ export class LeaveComponent implements OnInit {
     this.typeChanged();
   }
 
-  typeChanged() { this.kind = suggestKind(this.f.leaveType, this.kinds.map((k) => k.kind)); }
+  readonly WELLNESS = 'Wellness Leave';
+  readonly CTO = 'Compensatory Time Off (CTO)';
+  // Form 6 has no box for Wellness Leave or CTO: they are written beside "Others"
+  get typeChoices(): string[] {
+    const t = this.types.filter((x) => x !== 'Others');
+    return [...t, this.WELLNESS, this.CTO, 'Others'];
+  }
+  get typeSel(): string {
+    if (this.f.leaveType === 'Others' && (this.f.otherLeave === this.WELLNESS || this.f.otherLeave === this.CTO)) return this.f.otherLeave;
+    return this.f.leaveType;
+  }
+  setType(v: string) {
+    if (v === this.WELLNESS || v === this.CTO) { this.f.leaveType = 'Others'; this.f.otherLeave = v; }
+    else { if (this.f.otherLeave === this.WELLNESS || this.f.otherLeave === this.CTO) this.f.otherLeave = ''; this.f.leaveType = v; }
+    this.typeChanged();
+  }
+  typeChanged() { this.kind = suggestKind(this.typeSel, this.kinds.map((k) => k.kind)); }
+  // what is chosen in "Deduct this leave from" is the leave that gets ticked on Form 6
+  kindChanged(k: string) {
+    this.kind = k;
+    const map: Record<string, string> = { spl: 'Special Privilege Leave', fl: 'Mandatory/Forced Leave', wellness: this.WELLNESS, cto: this.CTO, vl: 'Vacation Leave', sl: 'Sick Leave' };
+    if (map[k]) this.setTypeOnly(map[k]);
+    else if (k === 'service_credit' && (this.typeSel === this.WELLNESS || this.typeSel === this.CTO)) this.setTypeOnly('Vacation Leave');
+  }
+  private setTypeOnly(v: string) {
+    if (v === this.WELLNESS || v === this.CTO) { this.f.leaveType = 'Others'; this.f.otherLeave = v; }
+    else { if (this.f.otherLeave === this.WELLNESS || this.f.otherLeave === this.CTO) this.f.otherLeave = ''; this.f.leaveType = v; }
+  }
 
   async save() {
     this.busy = true; this.error = '';

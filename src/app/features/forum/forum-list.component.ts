@@ -186,6 +186,11 @@ export class ForumListComponent implements OnInit, OnDestroy {
     });
   }
 
+  clearAll() {
+    if (!confirm('Clear ALL questions and replies in the forum? This cannot be undone.')) return;
+    this.forumService.clearAll().subscribe({ next: () => { this.notice = 'The forum was cleared.'; this.load(false); }, error: (e) => (this.error = e?.error?.message ?? 'Could not clear the forum.') });
+  }
+
   remove(q: ForumQuestion) {
     if (!confirm(`Remove "${q.title}" and all its replies?`)) return;
     this.forumService.remove(q.id).subscribe(() => this.load(false));
