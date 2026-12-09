@@ -13,8 +13,8 @@
       </span>
       @if (!event.holiday && event.description) { <p class="desc">{{ event.description }}</p> }
       @if (event.zoomLink) {
-        <a [href]="event.zoomLink" target="_blank" rel="noopener" class="zoom-link">
-          <app-icon name="video" [size]="16" /> Join Zoom
+        <a [href]="event.zoomLink" (click)="openMeeting($event, event.zoomLink)" class="zoom-link">
+          <app-icon name="video" [size]="16" /> {{ isTeams(event.zoomLink) ? 'Join on Microsoft Teams' : 'Join meeting' }}
         </a>
       }
     </div>
@@ -52,8 +52,9 @@
           <small class="hint">{{ form.value.allDay ? 'Everyone is notified at 7:00 AM that day.' : 'Everyone is notified 1 hour before, and when it starts.' }}</small>
         </label>
         <label>
-          Zoom link (optional)
-          <input formControlName="zoomLink" placeholder="https://…" />
+          Microsoft Teams link (optional)
+          <input formControlName="zoomLink" type="url" placeholder="https://teams.microsoft.com/l/meetup-join/…" />
+          <small class="hint">Anyone who taps it joins in the Teams app, or in the browser if the app is not installed.</small>
         </label>
       </div>
       @if (error) {

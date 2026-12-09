@@ -101,3 +101,13 @@ h1 {
   .mobile-only { display: inline-block; }
   .history { display: none; &.open { display: block; } max-height: 40vh; }
 }
+
+.bubble.typing { display: inline-flex; align-items: center; gap: .6rem; }
+.think-logo { border-radius: 8px; animation: think-pulse 1.4s ease-in-out infinite; }
+.think-text { color: var(--muted); font-size: .88rem; font-weight: 600; }
+.think-text .d { animation: think-dot 1.2s infinite; opacity: .2; }
+.think-text .d:nth-child(2) { animation-delay: .2s; }
+.think-text .d:nth-child(3) { animation-delay: .4s; }
+@keyframes think-pulse { 0%, 100% { transform: scale(.9) rotate(-4deg); opacity: .75; } 50% { transform: scale(1.12) rotate(4deg); opacity: 1; } }
+@keyframes think-dot { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .think-logo, .think-text .d { animation: none; opacity: 1; } }

@@ -117,7 +117,7 @@
                 <small>{{ e.eventDate | date: (isAllDay(e) ? 'EEE' : 'EEE h:mm a') }}</small>
               </div>
               @if (e.zoomLink) {
-                <a [href]="e.zoomLink" target="_blank" rel="noopener" class="zoom" aria-label="Join Zoom">
+                <a [href]="e.zoomLink" (click)="openMeeting($event, e.zoomLink)" class="zoom" aria-label="Join the meeting on Microsoft Teams">
                   <app-icon name="video" [size]="18" />
                 </a>
               }

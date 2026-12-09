@@ -1,3 +1,4 @@
+import { openMeeting } from '../../core/utils/meeting-link';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -20,6 +21,7 @@ import { MonthCalendarComponent } from '../../shared/month-calendar/month-calend
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  readonly openMeeting = openMeeting;
   // saved at 12:00 AM = all day (no start time)
   isAllDay(e: { eventDate: string }) { const d = new Date(e.eventDate); return d.getHours() === 0 && d.getMinutes() === 0; }
   public auth = inject(AuthService);

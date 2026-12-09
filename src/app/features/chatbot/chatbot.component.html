@@ -36,8 +36,9 @@
         }
         @if (sending) {
           <div class="message">
-            <div class="bubble typing">
-              <app-loading [compact]="true" />
+            <div class="bubble typing" role="status" aria-live="polite">
+              <img class="think-logo" src="taskEd-mark.png" alt="" width="28" height="28" />
+              <span class="think-text">Thinking<span class="d">.</span><span class="d">.</span><span class="d">.</span></span>
             </div>
           </div>
         }

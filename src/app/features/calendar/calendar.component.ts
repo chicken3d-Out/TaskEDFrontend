@@ -1,3 +1,4 @@
+import { openMeeting, isTeamsUrl } from '../../core/utils/meeting-link';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -52,6 +53,9 @@ export class CalendarComponent implements OnInit, OnDestroy {
   });
 
   // Saved at 12:00 AM = "all day" (no start time); the server reminds at 7 AM instead of 1 hour before.
+  readonly openMeeting = openMeeting;
+  readonly isTeams = isTeamsUrl;
+
   isAllDay(e: { eventDate: string }): boolean {
     const d = new Date(e.eventDate);
     return d.getHours() === 0 && d.getMinutes() === 0;
@@ -256,6 +260,8 @@ export class CalendarComponent implements OnInit, OnDestroy {
 
   submit() {
     if (this.form.invalid) return;
+    const link = (this.form.value.zoomLink ?? '').trim();
+    if (link && !isTeamsUrl(link)) { this.error = 'Please paste a Microsoft Teams meeting link (it starts with https://teams.microsoft.com/…).'; return; }
     this.submitting = true;
     this.error = null;
     const raw = this.form.value;
