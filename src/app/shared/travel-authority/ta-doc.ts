@@ -10,7 +10,11 @@ export async function openTemplate(): Promise<TaPackage> {
   // instead of being packed into the app's JavaScript.
   const res = await fetch('/assets/travel-authority-template.docx');
   if (!res.ok) throw new Error('Could not load the Travel Authority form. Check your connection and try again.');
-  return openTa(await res.arrayBuffer());
+  const buf = await res.arrayBuffer();
+  // a Word file is a zip and starts with "PK"; a web page here means the form file is missing on the server
+  const head = new Uint8Array(buf.slice(0, 2));
+  if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('The Travel Authority form file is missing from the app (assets/travel-authority-template.docx). Please tell the Administrator.');
+  return openTa(buf);
 }
 
 // The Word file for a record. Signatures are included unless `withSigs` is false.
