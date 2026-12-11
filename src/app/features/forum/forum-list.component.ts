@@ -1,3 +1,6 @@
+import { ToastService } from '../../shared/toast/toast.service';
+import { ConfirmService } from '../../shared/confirm/confirm.service';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,11 +17,13 @@ import { ForumAuthorComponent } from './forum-author.component';
 @Component({
   selector: 'app-forum-list',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule, ReactiveFormsModule, RouterLink, LoadingComponent, IconComponent, ForumAuthorComponent],
+  imports: [EmptyStateComponent, CommonModule, DatePipe, FormsModule, ReactiveFormsModule, RouterLink, LoadingComponent, IconComponent, ForumAuthorComponent],
   templateUrl: './forum-list.component.html',
   styleUrl: './forum-list.component.scss',
 })
 export class ForumListComponent implements OnInit, OnDestroy {
+  private toast = inject(ToastService);
+  private cfm = inject(ConfirmService);
   private forumService = inject(ForumService);
   private fb = inject(FormBuilder);
   private realtime = inject(RealtimeService);
@@ -186,13 +191,13 @@ export class ForumListComponent implements OnInit, OnDestroy {
     });
   }
 
-  clearAll() {
-    if (!confirm('Clear ALL questions and replies in the forum? This cannot be undone.')) return;
-    this.forumService.clearAll().subscribe({ next: () => { this.notice = 'The forum was cleared.'; this.load(false); }, error: (e) => (this.error = e?.error?.message ?? 'Could not clear the forum.') });
+  async clearAll() {
+    if (!(await this.cfm.ask('Clear ALL questions and replies in the forum? This cannot be undone.'))) return;
+    this.forumService.clearAll().subscribe({ next: () => { this.toast.success('The forum was cleared'); this.notice = 'The forum was cleared.'; this.load(false); }, error: (e) => (this.error = e?.error?.message ?? 'Could not clear the forum.') });
   }
 
-  remove(q: ForumQuestion) {
-    if (!confirm(`Remove "${q.title}" and all its replies?`)) return;
-    this.forumService.remove(q.id).subscribe(() => this.load(false));
+  async remove(q: ForumQuestion) {
+    if (!(await this.cfm.ask(`Remove "${q.title}" and all its replies?`))) return;
+    this.forumService.remove(q.id).subscribe(() => { this.toast.success('Question removed'); this.load(false); });
   }
 }

@@ -1,3 +1,4 @@
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { openMeeting } from '../../core/utils/meeting-link';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,7 +17,7 @@ import { MonthCalendarComponent } from '../../shared/month-calendar/month-calend
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, LoadingComponent, IconComponent, MonthCalendarComponent],
+  imports: [EmptyStateComponent, CommonModule, RouterLink, LoadingComponent, IconComponent, MonthCalendarComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

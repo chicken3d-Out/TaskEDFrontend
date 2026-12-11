@@ -1,3 +1,6 @@
+import { ToastService } from '../../shared/toast/toast.service';
+import { ConfirmService } from '../../shared/confirm/confirm.service';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { openMeeting, isTeamsUrl, extractTeamsUrl, copyText } from '../../core/utils/meeting-link';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,11 +22,13 @@ type Item = CalendarEvent & { holiday?: boolean; note?: boolean; noteId?: string
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, IconComponent, MonthCalendarComponent],
+  imports: [EmptyStateComponent, CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, IconComponent, MonthCalendarComponent],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss',
 })
 export class CalendarComponent implements OnInit, OnDestroy {
+  private toast = inject(ToastService);
+  private cfm = inject(ConfirmService);
   private calendarService = inject(CalendarService);
   public auth = inject(AuthService);
   private fb = inject(FormBuilder);
@@ -77,7 +82,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
     this.linkMsg = !url ? 'Nothing to paste. Copy the Teams meeting link first.' : isTeamsUrl(url) ? 'Link pasted.' : 'That is not a Microsoft Teams link.';
   }
   async copyLink(url: string) {
-    if (await copyText(url)) { this.copiedLink = url; setTimeout(() => (this.copiedLink = ''), 1800); }
+    if (await copyText(url)) { this.toast.success('Link copied'); this.copiedLink = url; setTimeout(() => (this.copiedLink = ''), 1800); }
   }
   readonly isTeams = isTeamsUrl;
 
@@ -183,8 +188,8 @@ export class CalendarComponent implements OnInit, OnDestroy {
     this.noteError = null;
   }
 
-  removeNote(e: Item) {
-    if (!e.noteId || !confirm(`Delete your note "${e.title}"?`)) return;
+  async removeNote(e: Item) {
+    if (!e.noteId || !(await this.cfm.ask(`Delete your note "${e.title}"?`))) return;
     this.calendarService.deleteNote(e.noteId).subscribe(() => this.loadNotes());
   }
 
@@ -303,6 +308,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
           this.form.reset({ title: '', description: '', eventDate: '', allDay: false, zoomLink: '' });
           this.showForm = false;
           this.submitting = false;
+          this.toast.success('Event published');
           this.load(false);
         },
         error: (e) => {
@@ -312,8 +318,8 @@ export class CalendarComponent implements OnInit, OnDestroy {
       });
   }
 
-  remove(event: CalendarEvent) {
-    if (!confirm(`Delete "${event.title}"?`)) return;
-    this.calendarService.remove(event.id).subscribe(() => this.load(false));
+  async remove(event: CalendarEvent) {
+    if (!(await this.cfm.ask(`Delete "${event.title}"?`))) return;
+    this.calendarService.remove(event.id).subscribe(() => { this.toast.success('Event deleted'); this.load(false); });
   }
 }

@@ -479,13 +479,3 @@ main {
 .notif-acts button { border: 0; background: transparent; color: var(--primary-strong, #15803d); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; padding: .15rem .3rem; border-radius: 6px; }
 .notif-acts button:hover { background: var(--surface-2); }
 .notif-acts button.clr { color: #b91c1c; }
-
-.cf-bd { position: fixed; inset: 0; background: var(--overlay); z-index: 1400; }
-.cf-box { position: fixed; z-index: 1401; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 1.5rem)); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem 1.2rem 1.1rem; box-shadow: var(--shadow); text-align: center; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.cf-ic { width: 52px; height: 52px; border-radius: 50%; background: var(--err-bg); color: var(--err-fg); display: inline-flex; align-items: center; justify-content: center; }
-.cf-box h3 { margin: .2rem 0 0; font-size: 1.1rem; }
-.cf-box p { margin: 0; color: var(--muted); font-size: .9rem; }
-.cf-acts { display: flex; gap: .5rem; margin-top: .7rem; width: 100%; }
-.cf-acts .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
-.cf-acts .cf-danger { background: #dc2626; border-color: #dc2626; color: #fff; }
-.cf-acts .cf-danger:hover:not(:disabled) { background: #b91c1c; }

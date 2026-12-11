@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -83,6 +84,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
   `],
 })
 export class SettingsComponent {
+  private cfm = inject(ConfirmService);
   private auth = inject(AuthService);
   private calendar = inject(CalendarService);
   private users = inject(UsersService);
@@ -117,7 +119,7 @@ export class SettingsComponent {
   }
 
   async unlink() {
-    if (!confirm('Stop showing your Google Calendar in TaskEd? Nothing is changed in Google.')) return;
+    if (!(await this.cfm.ask('Stop showing your Google Calendar in TaskEd? Nothing is changed in Google.'))) return;
     this.calBusy = true;
     try {
       await firstValueFrom(this.calendar.unlinkCalendar());

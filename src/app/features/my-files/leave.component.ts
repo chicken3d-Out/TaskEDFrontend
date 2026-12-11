@@ -1,3 +1,5 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +25,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
 @Component({
   selector: 'app-leave',
   standalone: true,
-  imports: [IconComponent, LoadingComponent, CommonModule, FormsModule, DatePipe],
+  imports: [EmptyStateComponent, IconComponent, LoadingComponent, CommonModule, FormsModule, DatePipe],
   template: `
     @if (!hideBar) { <div class="bar"><button class="btn" type="button" (click)="startNew()"><app-icon name="plus" [size]="16" /> {{ person ? 'Apply leave for ' + firstName() : 'Apply for leave (Form 6)' }}</button></div> }
     @if (error && !dlg) { <p class="error">{{ error }}</p> }
@@ -43,7 +45,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
           @if (a.applicant.id === me?.id || a.filedBy?.id === me?.id) { <button class="btn secondary danger" type="button" (click)="removeCard(a)" [disabled]="busy"><app-icon name="trash" [size]="16" /> Delete</button> }
         </div>
       </div>
-    } @empty { @if (loaded) { <p class="muted">{{ pendingOnly ? 'No leave applications are waiting for your signature.' : signedOnly ? 'You have not signed any leave application yet.' : 'No leave applications yet.' }}</p> } @else { <app-loading [compact]="true" label="Loading leave applications…" /> } }
+    } @empty { @if (loaded) { <app-empty-state icon="clipboard" [title]="pendingOnly ? 'Nothing waiting for your signature' : signedOnly ? 'No signed applications yet' : 'No leave applications yet'" [text]="pendingOnly ? '' : signedOnly ? 'Applications you sign will be listed here.' : 'Your Form 6 leave applications will be listed here.'" [compact]="true" /> } @else { <app-loading [compact]="true" label="Loading leave applications…" /> } }
 
     @if (dlg === 'form') {
       <div class="bd" (click)="dlg = null"></div>
@@ -144,6 +146,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
   `],
 })
 export class LeaveComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private api = inject(LeaveService);
   private creditsApi = inject(ServiceCreditsService);
   private auth = inject(AuthService);
@@ -267,7 +270,7 @@ export class LeaveComponent implements OnInit {
   }
 
   async removeCard(a: LeaveView) {
-    if (!confirm(a.deducted ? 'Delete this application? The days deducted will be given back.' : 'Delete this application? It will also disappear for the signatory.')) return;
+    if (!(await this.cfm.ask(a.deducted ? 'Delete this application? The days deducted will be given back.' : 'Delete this application? It will also disappear for the signatory.'))) return;
     this.busy = true; this.error = '';
     try { await firstValueFrom(this.api.remove(a.id)); if (this.cur?.id === a.id) this.close(); await this.reload(); this.changed.emit(); } catch (e: any) { this.error = e?.error?.message ?? 'Could not delete.'; }
     this.busy = false;

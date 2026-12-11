@@ -1,3 +1,5 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { Component, Input, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
@@ -22,7 +24,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
 @Component({
   selector: 'app-ta-log',
   standalone: true,
-  imports: [IconComponent, LoadingComponent, CommonModule, DatePipe],
+  imports: [EmptyStateComponent, IconComponent, LoadingComponent, CommonModule, DatePipe],
   template: `
     @if (mode === 'log' && canApply()) {
       <div class="top">
@@ -49,7 +51,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
         </div>
       }
     }
-    @if (mode === 'pending' && !todo.length) { <p class="muted">Nothing is waiting for your signature right now.</p> }
+    @if (mode === 'pending' && !todo.length) { <app-empty-state icon="check" title="Nothing waiting for your signature" text="You're all caught up." [compact]="true" /> }
     @if (!teacher && todo.length) {
       <section class="card todo">
         <h3>{{ mode === 'pending' ? 'Pending for signature' : 'For my action' }} ({{ todo.length }})</h3>
@@ -104,7 +106,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
           }
         }
       </section>
-    } @empty { @if (loaded) { <p class="muted">No travel authorities yet.</p> } @else { <app-loading [compact]="true" label="Loading travel authorities…" /> } }
+    } @empty { @if (loaded) { <app-empty-state icon="plane" title="No travel authorities yet" text="Travel Authorities you create will be listed here." [compact]="true" /> } @else { <app-loading [compact]="true" label="Loading travel authorities…" /> } }
     }
   `,
   styleUrl: './my-files.component.scss',
@@ -139,6 +141,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
   `],
 })
 export class TaLogComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   @Input() mode: 'log' | 'pending' | 'signed' = 'log';
   @Input() teacher: { id: string; name: string; position: string; station: string } | null = null;
   private api = inject(TravelAuthorityService);
@@ -253,12 +256,12 @@ export class TaLogComponent implements OnInit {
   }
 
   async remove(r: TaRecord) {
-    if (!confirm('Delete this Travel Authority? Its Word file is also moved to the Trash in your Google Drive (you can restore it there for 30 days).')) return;
+    if (!(await this.cfm.ask('Delete this Travel Authority? Its Word file is also moved to the Trash in your Google Drive (you can restore it there for 30 days).'))) return;
     try {
       const id = r.driveLink ? DriveUploadService.fileId(r.driveLink) : null;
       if (id) await this.drive.trash(await this.drive.accessToken(this.auth.currentUser()?.depedEmail), id);
     } catch (e: any) {
-      if (!confirm(`Could not delete it from your Drive (${e?.message ?? 'error'}). Delete it from the log anyway?`)) return;
+      if (!(await this.cfm.ask(`Could not delete it from your Drive (${e?.message ?? 'error'}). Delete it from the log anyway?`))) return;
     }
     try { await firstValueFrom(this.api.remove(r.id)); this.api.bump(); } catch (e: any) { this.error = e?.error?.message ?? 'Could not delete.'; }
   }

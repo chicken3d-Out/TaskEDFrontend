@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -63,6 +64,7 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
   `],
 })
 export class BugReportsComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private api = inject(BugReportsService);
   items: BugReportView[] = []; loaded = false; error = ''; busy = ''; show: 'open' | 'resolved' = 'open';
   notes: Record<string, string> = {};
@@ -81,7 +83,7 @@ export class BugReportsComponent implements OnInit {
     this.busy = '';
   }
   async remove(b: BugReportView) {
-    if (!confirm('Delete this report?')) return;
+    if (!(await this.cfm.ask('Delete this report?'))) return;
     this.busy = b.id;
     try { await firstValueFrom(this.api.remove(b.id)); this.items = this.items.filter((x) => x.id !== b.id); } catch (e: any) { this.error = e?.error?.message ?? 'Could not delete.'; }
     this.busy = '';

@@ -1,3 +1,4 @@
+import { ToastService } from '../../shared/toast/toast.service';
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -17,6 +18,7 @@ export interface AppNotification {
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
+  private toast = inject(ToastService);
   private http = inject(HttpClient);
   private realtime = inject(RealtimeService);
   private router = inject(Router);
@@ -74,6 +76,7 @@ export class NotificationsService {
     this.http.patch(`${this.base}/read-all`, {}).subscribe(() => {
       this.notifications.update((list) => list.map((n) => ({ ...n, read: true })));
       this.unreadCount.set(0);
+      this.toast.success('All notifications marked as read');
     });
   }
 

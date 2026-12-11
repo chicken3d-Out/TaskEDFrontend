@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { ServiceCreditsComponent } from '../../features/my-files/service-credits.component';
 import { TaLogComponent } from '../../features/my-files/ta-log.component';
 import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
@@ -119,6 +120,7 @@ import { LoadingComponent } from '../loading/loading.component';
   `],
 })
 export class TeacherManagerComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private api = inject(HrProfileService);
   private drive = inject(DriveUploadService);
   private auth = inject(AuthService);
@@ -302,13 +304,13 @@ export class TeacherManagerComponent implements OnInit {
   }
 
   async remove(id: string, label: string, link: string) {
-    if (!confirm(`Remove "${label}"? It is also moved to the Trash in your Google Drive (you can restore it there for 30 days).`)) return;
+    if (!(await this.cfm.ask(`Remove "${label}"? It is also moved to the Trash in your Google Drive (you can restore it there for 30 days).`))) return;
     this.error = '';
     try {
       const fid = DriveUploadService.fileId(link);
       if (fid) await this.drive.trash(await this.drive.accessToken(this.auth.currentUser()?.depedEmail), fid);
     } catch (e: any) {
-      if (!confirm(`Could not delete it from your Drive (${e?.message ?? 'error'}). Remove it from this list anyway?`)) return;
+      if (!(await this.cfm.ask(`Could not delete it from your Drive (${e?.message ?? 'error'}). Remove it from this list anyway?`))) return;
     }
     this.api.removeTeacherFile(id).subscribe({ next: () => this.load(), error: (e) => (this.error = e?.error?.message ?? 'Could not remove.') });
   }

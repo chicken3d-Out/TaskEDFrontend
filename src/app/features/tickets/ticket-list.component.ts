@@ -1,3 +1,4 @@
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
 @Component({
   selector: 'app-ticket-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, LoadingComponent, IconComponent, AvatarComponent],
+  imports: [EmptyStateComponent, CommonModule, RouterLink, LoadingComponent, IconComponent, AvatarComponent],
   templateUrl: './ticket-list.component.html',
   styleUrl: './ticket-list.component.scss',
 })

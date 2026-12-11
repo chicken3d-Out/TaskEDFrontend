@@ -1,3 +1,5 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -24,7 +26,7 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
 @Component({
   selector: 'app-working-files',
   standalone: true,
-  imports: [IconComponent, LoadingComponent, CommonModule, FormsModule, DatePipe],
+  imports: [EmptyStateComponent, IconComponent, LoadingComponent, CommonModule, FormsModule, DatePipe],
   template: `
     <div class="card tip">
       <strong>Where these go</strong>
@@ -72,13 +74,14 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
               <button class="btn danger" type="button" (click)="remove(f)"><app-icon name="trash" [size]="16" /> Remove</button>
             </div>
           </div>
-        } @empty { <p class="muted">No files yet.</p> }
+        } @empty { <app-empty-state icon="folder" title="No files yet" text="Files you add will be listed here." [compact]="true" /> }
       </section>
     }
   `,
   styleUrl: './my-files.component.scss',
 })
 export class WorkingFilesComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private api = inject(MyFilesService);
   private drive = inject(DriveUploadService);
   private auth = inject(AuthService);
@@ -275,13 +278,13 @@ export class WorkingFilesComponent implements OnInit {
   }
 
   async remove(f: MyFile) {
-    if (!confirm(`Remove "${f.label}"? It is also moved to the Trash in your Google Drive (you can restore it there for 30 days).`)) return;
+    if (!(await this.cfm.ask(`Remove "${f.label}"? It is also moved to the Trash in your Google Drive (you can restore it there for 30 days).`))) return;
     this.error = '';
     try {
       const id = DriveUploadService.fileId(f.link);
       if (id) await this.drive.trash(await this.drive.accessToken(this.auth.currentUser()?.depedEmail), id);
     } catch (e: any) {
-      if (!confirm(`Could not delete it from your Drive (${e?.message ?? 'error'}). Remove it from this list anyway?`)) return;
+      if (!(await this.cfm.ask(`Could not delete it from your Drive (${e?.message ?? 'error'}). Remove it from this list anyway?`))) return;
     }
     this.api.remove(f.id).subscribe({ next: () => this.load(), error: (e) => (this.error = e?.error?.message ?? 'Could not remove.') });
   }

@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { IconComponent } from '../icon/icon.component';
 import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -112,6 +113,7 @@ const EMPTY: TaForm = { name: '', position: '', station: '', purpose: '', host: 
   `],
 })
 export class TaEditorComponent {
+  private cfm = inject(ConfirmService);
   svc = inject(TaEditorService);
   private api = inject(TravelAuthorityService);
   private auth = inject(AuthService);
@@ -236,8 +238,8 @@ export class TaEditorComponent {
     this.busy = false;
   }
 
-  tryClose() {
-    if (this.dirty() && !confirm('You have unsaved changes. Close without saving?')) return;
+  async tryClose() {
+    if (this.dirty() && !(await this.cfm.ask('You have unsaved changes. Close without saving?'))) return;
     this.svc.close();
   }
 }

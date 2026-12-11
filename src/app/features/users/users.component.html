@@ -92,7 +92,7 @@
 </div>
 
 @if (loading) {
-  <app-loading [compact]="true" />
+  <app-loading [compact]="true" shape="list" [rows]="5" />
 } @else if (visible.length === 0) {
   <div class="card empty">
     {{ filter === 'pending' ? 'No accounts are waiting for review.' : 'No users match.' }}

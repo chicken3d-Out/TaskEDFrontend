@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
@@ -82,6 +83,7 @@ function toSignaturePng(src: HTMLCanvasElement, removeWhite: boolean): string | 
   `],
 })
 export class SignaturePadComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private api = inject(TravelAuthorityService);
   @ViewChild('pad') padRef!: ElementRef<HTMLCanvasElement>;
   // set these to keep somebody else's signature (the District Supervisor's, in admin)
@@ -153,7 +155,7 @@ export class SignaturePadComponent implements OnInit {
   }
 
   async remove() {
-    if (!confirm('Remove the saved signature?')) return;
+    if (!(await this.cfm.ask('Remove the saved signature?'))) return;
     this.busy = true;
     try { if (this.saver) await this.saver(null); else await firstValueFrom(this.api.setSignature(null)); this.current = null; this.msg = 'Signature removed.'; } catch (e: any) { this.error = e?.error?.message ?? 'Could not remove.'; }
     this.busy = false;

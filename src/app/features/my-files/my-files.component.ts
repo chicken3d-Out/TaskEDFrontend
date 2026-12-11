@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -33,6 +34,7 @@ interface YearGroup {
   styleUrl: './my-files.component.scss',
 })
 export class MyFilesComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private api = inject(MyFilesService);
   preview = inject(FilePreviewService);
   auth = inject(AuthService);
@@ -283,12 +285,12 @@ export class MyFilesComponent implements OnInit {
   }
 
   async remove(f: MyFile) {
-    if (!confirm(`Remove "${f.label}" from My files? It is also moved to the Trash in your Google Drive (you can restore it there for 30 days).`)) return;
+    if (!(await this.cfm.ask(`Remove "${f.label}" from My files? It is also moved to the Trash in your Google Drive (you can restore it there for 30 days).`))) return;
     try {
       const id = DriveUploadService.fileId(f.link);
       if (id) await this.drive.trash(await this.drive.accessToken(this.auth.currentUser()?.depedEmail), id);
     } catch (e: any) {
-      if (!confirm(`Could not delete it from your Drive (${e?.message ?? 'error'}). Remove it from this list anyway?`)) return;
+      if (!(await this.cfm.ask(`Could not delete it from your Drive (${e?.message ?? 'error'}). Remove it from this list anyway?`))) return;
     }
     this.api.remove(f.id).subscribe({
       next: () => this.load(),

@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 // Drop this in wherever a view is fetching a heavy dataset, instead of a
 // generic spinner - per the spec's Branding section ("the TaskEd logo mark
@@ -8,8 +9,11 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-loading',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SkeletonComponent],
   template: `
+    @if (useSkeleton) {
+      <app-skeleton [shape]="shape === 'logo' ? 'list' : shape" [rows]="rows" />
+    } @else {
     <div class="loading-brand" [class.compact]="compact">
       <img src="/taskEd-logo.png" alt="TaskEd" class="logo" />
       <div class="track"><div class="runner"></div></div>
@@ -17,6 +21,7 @@ import { CommonModule } from '@angular/common';
         <span class="label">{{ label }}</span>
       }
     </div>
+    }
   `,
   styles: [
     `
@@ -101,4 +106,9 @@ import { CommonModule } from '@angular/common';
 export class LoadingComponent {
   @Input() label = '';
   @Input() compact = false;
+  // A page section that is only fetching a list gets grey shimmering placeholders; the branded
+  // logo loader stays for full-page waits and anything with a message ("Uploading…").
+  @Input() shape: 'logo' | 'list' | 'cards' | 'lines' = 'logo';
+  @Input() rows = 3;
+  get useSkeleton() { return this.shape !== 'logo' || (this.compact && !this.label); }
 }

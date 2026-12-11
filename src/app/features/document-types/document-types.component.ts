@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -53,7 +54,7 @@ interface Row {
               <div class="actions">
                 <button class="btn secondary" (click)="r.editing = true"><app-icon name="pencil" [size]="15" /> Edit</button>
                 <button class="btn secondary" (click)="toggleActive(r)">{{ r.type.active ? 'Hide' : 'Show' }}</button>
-                <button class="btn danger" (click)="remove(r)"><app-icon name="trash" [size]="15" /></button>
+                <button class="btn danger" aria-label="Delete document type" title="Delete" (click)="remove(r)"><app-icon name="trash" [size]="15" /></button>
               </div>
             </div>
           } @else {
@@ -88,6 +89,7 @@ interface Row {
   `],
 })
 export class DocumentTypesComponent implements OnInit {
+  private cfm = inject(ConfirmService);
   private portal = inject(SchoolPortalService);
   rows: Row[] = [];
   loading = true;
@@ -147,8 +149,8 @@ export class DocumentTypesComponent implements OnInit {
     this.portal.updateType(r.type.id, { active: !r.type.active }).subscribe(() => this.load());
   }
 
-  remove(r: Row) {
-    if (!confirm(`Delete "${r.type.name}"?`)) return;
+  async remove(r: Row) {
+    if (!(await this.cfm.ask(`Delete "${r.type.name}"?`))) return;
     this.portal.deleteType(r.type.id).subscribe({
       next: () => this.load(),
       error: (e) => (r.error = e?.error?.message ?? 'Could not delete.'),

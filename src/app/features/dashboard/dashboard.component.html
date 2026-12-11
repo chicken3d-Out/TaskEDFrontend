@@ -26,7 +26,7 @@
   }
 
   @if (loading) {
-    <app-loading [compact]="true" />
+    <app-loading [compact]="true" shape="cards" [rows]="3" />
   } @else {
     <section class="stats">
       @if (summary?.tickets; as t) {
@@ -103,7 +103,7 @@
       <div class="card">
         <h2><app-icon name="megaphone" [size]="18" /> Upcoming</h2>
         @if (!summary?.upcomingEvents?.length) {
-          <p class="empty">No upcoming events or announcements.</p>
+          <app-empty-state icon="megaphone" title="Nothing coming up" text="New events and announcements will appear here." [compact]="true" />
         }
         <ul class="events">
           @for (e of summary?.upcomingEvents; track e.id) {
@@ -130,7 +130,7 @@
         <div class="card">
           <h2><app-icon name="ticket" [size]="18" /> Tasks by status</h2>
           @if (t.total === 0) {
-            <p class="empty">No tasks yet.</p>
+            <app-empty-state icon="ticket" title="No tasks yet" [compact]="true" />
           }
           @for (s of statuses; track s) {
             @if (t.byStatus[s]) {

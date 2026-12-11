@@ -8,6 +8,8 @@ import { SalnEditorComponent } from './shared/saln/saln-editor.component';
 import { DriveUploadService } from './core/services/drive-upload.service';
 import { Component, NgZone, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ConfirmHostComponent } from './shared/confirm/confirm-host.component';
+import { ToastHostComponent } from './shared/toast/toast-host.component';
 import { LegalModalComponent } from './shared/legal/legal-modal.component';
 import { BugReportDialogComponent } from './shared/bug-report/bug-report-dialog.component';
 import { FilePreviewComponent } from './shared/file-preview/file-preview.component';
@@ -18,7 +20,7 @@ import { AuthService } from './core/services/auth.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, BugReportDialogComponent, LegalModalComponent, FilePreviewComponent, PdsEditorComponent, PdsPreviewComponent, SalnEditorComponent, SrEditorComponent, TaEditorComponent, TaSignComponent, TaAttPreviewComponent],
+  imports: [RouterOutlet, ConfirmHostComponent, ToastHostComponent, BugReportDialogComponent, LegalModalComponent, FilePreviewComponent, PdsEditorComponent, PdsPreviewComponent, SalnEditorComponent, SrEditorComponent, TaEditorComponent, TaSignComponent, TaAttPreviewComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

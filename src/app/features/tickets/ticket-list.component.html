@@ -16,9 +16,9 @@
   </div>
 
   @if (loading) {
-    <app-loading [compact]="true" />
+    <app-loading [compact]="true" shape="list" [rows]="5" />
   } @else if (tickets.length === 0) {
-    <p class="empty">No tasks yet.</p>
+    <app-empty-state icon="ticket" title="No tasks yet" text="Tasks you create or are assigned to will show up here." />
   } @else {
     <div class="ticket-table">
       @for (ticket of tickets; track ticket.id) {

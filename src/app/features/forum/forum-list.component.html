@@ -51,9 +51,7 @@
   @if (loading) {
     <app-loading [compact]="true" />
   } @else if (visible.length === 0) {
-    <p class="empty">
-      {{ isAdmin && view === 'pending' ? 'No questions are waiting for approval.' : 'No questions yet.' }}
-    </p>
+    <app-empty-state icon="forum" [title]="isAdmin && view === 'pending' ? 'Nothing waiting for approval' : 'No questions yet'" [text]="isAdmin && view === 'pending' ? 'New questions from Administrative Officers will appear here.' : 'Be the first to ask a question.'" />
   } @else {
     <div class="question-list">
       @for (q of visible; track q.id) {
@@ -91,7 +89,7 @@
               @if (q.status === 'pending') {
                 <button class="mini bad" (click)="startReject(q)">Reject</button>
               }
-              <button class="mini" (click)="remove(q)"><app-icon name="trash" [size]="14" /></button>
+              <button class="mini" aria-label="Remove question" title="Remove" (click)="remove(q)"><app-icon name="trash" [size]="14" /></button>
             }
           </div>
           @if (openId === q.id) {

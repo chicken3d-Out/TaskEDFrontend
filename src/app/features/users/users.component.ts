@@ -1,3 +1,5 @@
+import { ToastService } from '../../shared/toast/toast.service';
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { TaSignatoriesComponent } from './ta-signatories.component';
 import { CreditRequestsComponent } from './credit-requests.component';
 import { Component, OnInit, inject } from '@angular/core';
@@ -40,6 +42,8 @@ interface Row {
   styleUrl: './users.component.scss',
 })
 export class UsersComponent implements OnInit {
+  private toast = inject(ToastService);
+  private cfm = inject(ConfirmService);
   private usersService = inject(UsersService);
   private schoolsService = inject(SchoolsService);
   private fb = inject(FormBuilder);
@@ -180,19 +184,19 @@ export class UsersComponent implements OnInit {
       });
   }
 
-  reject(row: Row) {
-    if (!confirm(`Reject ${row.user.name}?`)) return;
+  async reject(row: Row) {
+    if (!(await this.cfm.ask(`Reject ${row.user.name}?`))) return;
     this.act(row, this.usersService.reject(row.user.id));
   }
 
-  suspend(row: Row) {
-    if (!confirm(`Suspend ${row.user.name}? They will not be able to sign in.`)) return;
+  async suspend(row: Row) {
+    if (!(await this.cfm.ask(`Suspend ${row.user.name}? They will not be able to sign in.`))) return;
     this.act(row, this.usersService.setStatus(row.user.id, AccountStatus.SUSPENDED));
   }
 
   // the Administrator deletes any other account, with what belongs to it
-  remove(row: Row) {
-    if (!confirm(`Delete ${row.user.name} for good? Their tasks, files and records in TaskEd are deleted with the account. This cannot be undone.`)) return;
+  async remove(row: Row) {
+    if (!(await this.cfm.ask(`Delete ${row.user.name} for good? Their tasks, files and records in TaskEd are deleted with the account. This cannot be undone.`))) return;
     this.act(row, this.usersService.remove(row.user.id));
   }
 
@@ -204,7 +208,7 @@ export class UsersComponent implements OnInit {
     row.busy = true;
     row.error = null;
     request$.subscribe({
-      next: () => this.load(),
+      next: () => { this.load(); this.toast.success('Done'); },
       error: (e) => {
         row.error = e?.error?.message ?? 'Action failed.';
         row.busy = false;

@@ -1,3 +1,6 @@
+import { ConfirmService } from '../confirm/confirm.service';
+import { ToastService } from '../toast/toast.service';
+import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { Component, HostListener, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
@@ -28,7 +31,7 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, IconComponent, AvatarComponent],
+  imports: [EmptyStateComponent, CommonModule, RouterLink, RouterLinkActive, RouterOutlet, IconComponent, AvatarComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
@@ -38,12 +41,20 @@ export class ShellComponent implements OnInit {
   showNotifications = false;
   showUserMenu = false;
   showActive = false;
-  confirmClear = signal(false);
-  clearing = signal(false);
-  clearNotifications() { this.showNotifications = false; this.confirmClear.set(true); }
-  async doClearNotifications() {
-    this.clearing.set(true);
-    try { await this.notifications.clearAll(); } finally { this.clearing.set(false); this.confirmClear.set(false); }
+  private cfm = inject(ConfirmService);
+  private toast = inject(ToastService);
+  async clearNotifications() {
+    const n = this.notifications.notifications().length;
+    this.showNotifications = false;
+    const ok = await this.cfm.ask({
+      title: 'Clear all notifications?',
+      message: `This removes all ${n} notification${n === 1 ? '' : 's'} from your list. This cannot be undone.`,
+      confirmText: 'Yes, clear all',
+      icon: 'trash',
+    });
+    if (!ok) return;
+    this.notifications.clearAll();
+    this.toast.success('Notifications cleared');
   }
   sidebarOpen = signal(true);
   filesOpen = signal(true);

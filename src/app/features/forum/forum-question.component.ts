@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -21,6 +22,7 @@ import { LoadingComponent } from '../../shared/loading/loading.component';
   styleUrl: './forum-question.component.scss',
 })
 export class ForumQuestionComponent implements OnInit, OnDestroy {
+  private cfm = inject(ConfirmService);
   private route = inject(ActivatedRoute);
   private forumService = inject(ForumService);
   private fb = inject(FormBuilder);
@@ -136,8 +138,8 @@ export class ForumQuestionComponent implements OnInit, OnDestroy {
     this.forumService.reject(this.question!.id, reason).subscribe(() => this.load(false));
   }
 
-  removeQuestion() {
-    if (!confirm('Remove this question and all its replies?')) return;
+  async removeQuestion() {
+    if (!(await this.cfm.ask('Remove this question and all its replies?'))) return;
     this.forumService.remove(this.question!.id).subscribe(() => this.router.navigate(['/forum']));
   }
 }

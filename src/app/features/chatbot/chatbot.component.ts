@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { AfterViewInit, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,6 +26,7 @@ const MAX_MESSAGES = 60;
   styleUrl: './chatbot.component.scss',
 })
 export class ChatbotComponent implements AfterViewInit {
+  private cfm = inject(ConfirmService);
   private chatbotApi = inject(ChatbotApiService);
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
@@ -118,9 +120,9 @@ export class ChatbotComponent implements AfterViewInit {
     this.scrollToBottom();
   }
 
-  remove(c: Chat, ev: Event) {
+  async remove(c: Chat, ev: Event) {
     ev.stopPropagation();
-    if (!confirm(`Delete this chat?\n"${c.title}"`)) return;
+    if (!(await this.cfm.ask(`Delete this chat?\n"${c.title}"`))) return;
     this.chats = this.chats.filter((x) => x !== c);
     if (!this.chats.length) this.chats = [this.blank()];
     if (this.current === c) this.current = this.chats.find((x) => x.messages.length > 1) ?? this.chats[0];

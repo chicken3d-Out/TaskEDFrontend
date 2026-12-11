@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -128,6 +129,7 @@ import { FIELDS, SECTIONS, SalnData, SalnFormatError, SalnPackage, TABLES, Table
   `],
 })
 export class SalnEditorComponent {
+  private cfm = inject(ConfirmService);
   svc = inject(SalnEditorService);
   sections = SECTIONS;
   peso = peso;
@@ -205,8 +207,8 @@ export class SalnEditorComponent {
     this.busy = false;
   }
 
-  tryClose() {
-    if (this.dirty() && !confirm('You have unsaved changes. Close without saving?')) return;
+  async tryClose() {
+    if (this.dirty() && !(await this.cfm.ask('You have unsaved changes. Close without saving?'))) return;
     this.svc.close();
   }
 }

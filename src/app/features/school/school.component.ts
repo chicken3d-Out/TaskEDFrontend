@@ -1,3 +1,5 @@
+import { ToastService } from '../../shared/toast/toast.service';
+import { ConfirmService } from '../../shared/confirm/confirm.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -33,6 +35,8 @@ interface TeacherRow {
   styleUrl: './school.component.scss',
 })
 export class SchoolComponent implements OnInit {
+  private toast = inject(ToastService);
+  private cfm = inject(ConfirmService);
   private portal = inject(SchoolPortalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -223,6 +227,7 @@ export class SchoolComponent implements OnInit {
     row.error = null;
     req.subscribe({
       next: () => {
+        this.toast.success('Done');
         this.loadTeachers();
         this.loadOverview();
       },
@@ -236,12 +241,12 @@ export class SchoolComponent implements OnInit {
   approve(row: TeacherRow) {
     this.afterTeacherAction(row, this.portal.approveTeacher(this.schoolId, row.user.id, this.nt ? 'non_teaching' : undefined));
   }
-  reject(row: TeacherRow) {
-    if (!confirm(`Reject ${row.user.name}?`)) return;
+  async reject(row: TeacherRow) {
+    if (!(await this.cfm.ask(`Reject ${row.user.name}?`))) return;
     this.afterTeacherAction(row, this.portal.rejectTeacher(this.schoolId, row.user.id));
   }
-  suspend(row: TeacherRow) {
-    if (!confirm(`Suspend ${row.user.name}? They will not be able to sign in.`)) return;
+  async suspend(row: TeacherRow) {
+    if (!(await this.cfm.ask(`Suspend ${row.user.name}? They will not be able to sign in.`))) return;
     this.afterTeacherAction(row, this.portal.setTeacherStatus(this.schoolId, row.user.id, AccountStatus.SUSPENDED));
   }
   reactivate(row: TeacherRow) {
@@ -385,8 +390,8 @@ export class SchoolComponent implements OnInit {
     return r === Role.SCHOOL || r === Role.SCHOOL_HEAD;
   }
 
-  removeFile(fileId: string, name: string) {
-    if (!confirm(`Remove ${name}?`)) return;
+  async removeFile(fileId: string, name: string) {
+    if (!(await this.cfm.ask(`Remove ${name}?`))) return;
     this.portal.deleteFile(this.schoolId, fileId).subscribe({
       next: () => this.loadFiles(),
       error: (e) => (this.fileError = e?.error?.message ?? 'Could not remove the file.'),
