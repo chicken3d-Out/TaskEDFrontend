@@ -6,15 +6,22 @@ import { TaPackage, buildTa, emptyTa, openTa } from './ta-engine';
 import { firstValueFrom } from 'rxjs';
 
 export async function openTemplate(): Promise<TaPackage> {
-  // The blank DepEd form is a normal file in /assets (kept by the browser after the first use),
-  // instead of being packed into the app's JavaScript.
-  const res = await fetch('/assets/travel-authority-template.docx');
-  if (!res.ok) throw new Error('Could not load the Travel Authority form. Check your connection and try again.');
-  const buf = await res.arrayBuffer();
-  // a Word file is a zip and starts with "PK"; a web page here means the form file is missing on the server
-  const head = new Uint8Array(buf.slice(0, 2));
-  if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('The Travel Authority form file is missing from the app (assets/travel-authority-template.docx). Please tell the Administrator.');
-  return openTa(buf);
+  // The blank DepEd form is normally a plain file in /assets (kept by the browser after the first use).
+  try {
+    const res = await fetch('/assets/travel-authority-template.docx');
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const head = new Uint8Array(buf.slice(0, 2));
+      if (head[0] === 0x50 && head[1] === 0x4b) return openTa(buf); // a Word file is a zip: starts with "PK"
+    }
+  } catch { /* offline or blocked: use the spare copy */ }
+  // The file is missing on the server (the site answers with its home page) or could not be loaded:
+  // use the copy kept inside the app, so Travel Authority still works.
+  const { TEMPLATE_B64 } = await import('./ta-template');
+  const bin = atob(TEMPLATE_B64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return openTa(bytes.buffer);
 }
 
 // The Word file for a record. Signatures are included unless `withSigs` is false.
