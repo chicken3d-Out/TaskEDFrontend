@@ -6,11 +6,11 @@ import { TaPackage, buildTa, emptyTa, openTa } from './ta-engine';
 import { firstValueFrom } from 'rxjs';
 
 export async function openTemplate(): Promise<TaPackage> {
-  const { TEMPLATE_B64 } = await import('./ta-template');
-  const bin = atob(TEMPLATE_B64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return openTa(bytes.buffer);
+  // The blank DepEd form is a normal file in /assets (kept by the browser after the first use),
+  // instead of being packed into the app's JavaScript.
+  const res = await fetch('/assets/travel-authority-template.docx');
+  if (!res.ok) throw new Error('Could not load the Travel Authority form. Check your connection and try again.');
+  return openTa(await res.arrayBuffer());
 }
 
 // The Word file for a record. Signatures are included unless `withSigs` is false.

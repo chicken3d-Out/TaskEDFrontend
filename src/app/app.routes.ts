@@ -1,27 +1,5 @@
+// Every page is loaded the first time it is opened, so the first screen downloads only what it needs.
 import { Routes } from '@angular/router';
-import { LoginComponent } from './features/auth/login.component';
-import { DriveAuthComponent } from './features/auth/drive-auth.component';
-import { AuthCallbackComponent } from './features/auth/auth-callback.component';
-import { RegisterComponent } from './features/auth/register.component';
-import { PendingApprovalComponent } from './features/auth/pending-approval.component';
-import { ShellComponent } from './shared/layout/shell.component';
-import { TicketListComponent } from './features/tickets/ticket-list.component';
-import { TicketCreateComponent } from './features/tickets/ticket-create.component';
-import { TicketDetailComponent } from './features/tickets/ticket-detail.component';
-import { UsersComponent } from './features/users/users.component';
-import { DashboardComponent } from './features/dashboard/dashboard.component';
-import { CalendarComponent } from './features/calendar/calendar.component';
-import { ForumListComponent } from './features/forum/forum-list.component';
-import { ForumQuestionComponent } from './features/forum/forum-question.component';
-import { WeatherComponent } from './features/weather/weather.component';
-import { ProfileComponent } from './features/profile/profile.component';
-import { ChatbotComponent } from './features/chatbot/chatbot.component';
-import { LegalComponent } from './features/legal/legal.component';
-import { MyFilesComponent } from './features/my-files/my-files.component';
-import { SchoolComponent } from './features/school/school.component';
-import { SchoolsAdminComponent } from './features/schools-admin/schools-admin.component';
-import { DocumentTypesComponent } from './features/document-types/document-types.component';
-import { BugReportsComponent } from './features/bug-reports/bug-reports.component';
 import {
   approvedGuard,
   adminOnlyGuard,
@@ -33,41 +11,41 @@ import {
 } from './core/guards/auth.guards';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'privacy', component: LegalComponent, data: { kind: 'privacy' } },
-  { path: 'terms', component: LegalComponent, data: { kind: 'terms' } },
-  { path: 'auth/callback', component: AuthCallbackComponent },
-  { path: 'drive-auth', component: DriveAuthComponent },
-  { path: 'register', component: RegisterComponent, canActivate: [needsRegistrationGuard] },
-  { path: 'pending', component: PendingApprovalComponent },
+  { path: 'login', loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent) },
+  { path: 'privacy', loadComponent: () => import('./features/legal/legal.component').then((m) => m.LegalComponent), data: { kind: 'privacy' } },
+  { path: 'terms', loadComponent: () => import('./features/legal/legal.component').then((m) => m.LegalComponent), data: { kind: 'terms' } },
+  { path: 'auth/callback', loadComponent: () => import('./features/auth/auth-callback.component').then((m) => m.AuthCallbackComponent) },
+  { path: 'drive-auth', loadComponent: () => import('./features/auth/drive-auth.component').then((m) => m.DriveAuthComponent) },
+  { path: 'register', loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent), canActivate: [needsRegistrationGuard] },
+  { path: 'pending', loadComponent: () => import('./features/auth/pending-approval.component').then((m) => m.PendingApprovalComponent) },
   {
     path: '',
-    component: ShellComponent,
+    loadComponent: () => import('./shared/layout/shell.component').then((m) => m.ShellComponent),
     canActivate: [approvedGuard],
     children: [
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'tasks', component: TicketListComponent },
-      { path: 'tasks/new', component: TicketCreateComponent, canActivate: [teacherOnlyGuard] },
-      { path: 'tasks/:id', component: TicketDetailComponent },
+      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent) },
+      { path: 'tasks', loadComponent: () => import('./features/tickets/ticket-list.component').then((m) => m.TicketListComponent) },
+      { path: 'tasks/new', loadComponent: () => import('./features/tickets/ticket-create.component').then((m) => m.TicketCreateComponent), canActivate: [teacherOnlyGuard] },
+      { path: 'tasks/:id', loadComponent: () => import('./features/tickets/ticket-detail.component').then((m) => m.TicketDetailComponent) },
       // old links
       { path: 'tickets', redirectTo: 'tasks', pathMatch: 'full' },
       { path: 'tickets/new', redirectTo: 'tasks/new', pathMatch: 'full' },
       { path: 'tickets/:id', redirectTo: 'tasks/:id' },
-      { path: 'users', component: UsersComponent, canActivate: [adminOnlyGuard] },
-      { path: 'bug-reports', component: BugReportsComponent, canActivate: [adminOnlyGuard] },
+      { path: 'users', loadComponent: () => import('./features/users/users.component').then((m) => m.UsersComponent), canActivate: [adminOnlyGuard] },
+      { path: 'bug-reports', loadComponent: () => import('./features/bug-reports/bug-reports.component').then((m) => m.BugReportsComponent), canActivate: [adminOnlyGuard] },
       { path: 'approvals', redirectTo: 'users', pathMatch: 'full' },
-      { path: 'calendar', component: CalendarComponent },
+      { path: 'calendar', loadComponent: () => import('./features/calendar/calendar.component').then((m) => m.CalendarComponent) },
       { path: 'announcements', redirectTo: 'calendar', pathMatch: 'full' },
-      { path: 'forum', component: ForumListComponent, canActivate: [forumGuard] },
-      { path: 'forum/:id', component: ForumQuestionComponent, canActivate: [forumGuard] },
-      { path: 'school', component: SchoolComponent, canActivate: [schoolStaffGuard] },
-      { path: 'my-files', component: MyFilesComponent, canActivate: [myFilesGuard] },
-      { path: 'schools', component: SchoolsAdminComponent, canActivate: [adminOnlyGuard] },
-      { path: 'schools/:id', component: SchoolComponent, canActivate: [adminOnlyGuard] },
-      { path: 'document-types', component: DocumentTypesComponent, canActivate: [adminOnlyGuard] },
-      { path: 'weather', component: WeatherComponent },
-      { path: 'profile', component: ProfileComponent },
-      { path: 'chat', component: ChatbotComponent },
+      { path: 'forum', loadComponent: () => import('./features/forum/forum-list.component').then((m) => m.ForumListComponent), canActivate: [forumGuard] },
+      { path: 'forum/:id', loadComponent: () => import('./features/forum/forum-question.component').then((m) => m.ForumQuestionComponent), canActivate: [forumGuard] },
+      { path: 'school', loadComponent: () => import('./features/school/school.component').then((m) => m.SchoolComponent), canActivate: [schoolStaffGuard] },
+      { path: 'my-files', loadComponent: () => import('./features/my-files/my-files.component').then((m) => m.MyFilesComponent), canActivate: [myFilesGuard] },
+      { path: 'schools', loadComponent: () => import('./features/schools-admin/schools-admin.component').then((m) => m.SchoolsAdminComponent), canActivate: [adminOnlyGuard] },
+      { path: 'schools/:id', loadComponent: () => import('./features/school/school.component').then((m) => m.SchoolComponent), canActivate: [adminOnlyGuard] },
+      { path: 'document-types', loadComponent: () => import('./features/document-types/document-types.component').then((m) => m.DocumentTypesComponent), canActivate: [adminOnlyGuard] },
+      { path: 'weather', loadComponent: () => import('./features/weather/weather.component').then((m) => m.WeatherComponent) },
+      { path: 'profile', loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
+      { path: 'chat', loadComponent: () => import('./features/chatbot/chatbot.component').then((m) => m.ChatbotComponent) },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
