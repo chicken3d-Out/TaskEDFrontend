@@ -65,6 +65,16 @@ export class AuthService {
     window.location.href = `${environment.apiUrl}/auth/google`;
   }
 
+  // Trades the one-time code from the Google redirect for the real token (null if it expired).
+  async exchangeCode(code: string): Promise<string | null> {
+    try {
+      const res = await firstValueFrom(this.http.post<{ token: string }>(`${environment.apiUrl}/auth/exchange`, { code }));
+      return res.token;
+    } catch {
+      return null;
+    }
+  }
+
   // Called by AppComponent when the OS opens the app via
   // ph.gov.deped.leyte.tasked://auth?token=...
   async handleDeepLink(url: string) {
@@ -82,7 +92,9 @@ export class AuthService {
         this.router.navigate(['/login'], { queryParams: { error } });
         return;
       }
-      token = u.searchParams.get('token');
+      token = u.searchParams.get('token'); // old links
+      const code = u.searchParams.get('code');
+      if (!token && code) token = await this.exchangeCode(code);
     } catch {
       return;
     }

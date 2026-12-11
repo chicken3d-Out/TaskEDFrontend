@@ -32,9 +32,13 @@ export class AuthCallbackComponent implements OnInit {
   ) {}
 
   async ngOnInit() {
-    const token = this.route.snapshot.queryParamMap.get('token');
+    const q = this.route.snapshot.queryParamMap;
+    const code = q.get('code');
+    // take the one-time code out of the address bar and the browser history right away
+    if (code || q.get('token')) history.replaceState(null, '', '/auth/callback');
+    const token = code ? await this.auth.exchangeCode(code) : q.get('token');
     if (!token) {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login'], { queryParams: { error: 'expired' } });
       return;
     }
     this.auth.setToken(token);

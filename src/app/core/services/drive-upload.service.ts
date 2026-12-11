@@ -32,13 +32,14 @@ export class DriveUploadService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
   private clientId: string | null = null;
-  // The Google token lives only in this browser (never sent to our server). Keeping it for its
+  // The Google token lives only in this browser tab/session (never sent to our server, and gone when it closes). Keeping it for its
   // lifetime means a page refresh or a second Edit does not open the Google window again.
   private tokenValue: { value: string; until: number } | null = null;
   private get token(): { value: string; until: number } | null {
     if (!this.tokenValue) {
       try {
-        const raw = localStorage.getItem('tasked_drive_token');
+        localStorage.removeItem('tasked_drive_token'); // older versions kept it here
+        const raw = sessionStorage.getItem('tasked_drive_token');
         if (raw) this.tokenValue = JSON.parse(raw);
       } catch { /* storage unavailable */ }
     }
@@ -47,8 +48,8 @@ export class DriveUploadService {
   private set token(v: { value: string; until: number } | null) {
     this.tokenValue = v;
     try {
-      if (v) localStorage.setItem('tasked_drive_token', JSON.stringify(v));
-      else localStorage.removeItem('tasked_drive_token');
+      if (v) sessionStorage.setItem('tasked_drive_token', JSON.stringify(v));
+      else sessionStorage.removeItem('tasked_drive_token');
     } catch { /* storage unavailable */ }
   }
   private scriptLoad?: Promise<void>;

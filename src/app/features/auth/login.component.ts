@@ -195,6 +195,9 @@ export class LoginComponent implements OnInit {
   });
 
   ngOnInit() {
+    if (this.route.snapshot.queryParamMap.get('error') === 'expired') {
+      this.notice.set('That sign-in link has expired. Please sign in again.');
+    }
     if (this.route.snapshot.queryParamMap.get('error') === 'admin_use_password') {
       this.tab.set('admin');
       this.notice.set('That account is an Administrator. Please sign in with your username and password.');

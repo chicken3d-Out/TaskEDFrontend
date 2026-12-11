@@ -1,0 +1,19 @@
+# Security headers for https://tasked.depedleytedivision.com (Netlify)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  # REPORT-ONLY for now: nothing is blocked, the browser console just lists what it WOULD block.
+  # After a week of normal use with no warnings, rename this header to Content-Security-Policy.
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://api.depedleytedivision.com https://*.googleapis.com https://accounts.google.com https://api.cloudinary.com https://res.cloudinary.com https://nominatim.openstreetmap.org https://*.openstreetmap.org; frame-src 'self' https://accounts.google.com https://drive.google.com https://docs.google.com https://embed.windy.com https://www.openstreetmap.org https://res.cloudinary.com https://*.sharepoint.com https://onedrive.live.com https://view.officeapps.live.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'none'
+
+# built files have a hash in their name, so they can be kept for a year; index.html must always be re-checked
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/index.html
+  Cache-Control: no-cache
